@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, watch, nextTick, onBeforeUnmount } from "vue";
-import { useRoute, useRouter, onBeforeRouteLeave } from "vue-router";
-import { extractFieldErrors, extractTrpcError } from "@/lib/trpc-error";
-import { validatePostEdit, type PostErrors } from "@/lib/post-validation";
+import { ref, computed, onMounted, watch } from "vue";
 import { useQuery, useQueryClient } from "@tanstack/vue-query";
+import { useRoute, useRouter } from "vue-router";
 import { usePostImageEdit } from "@/composables/usePostImageEdit";
+import { extractTrpcError } from "@/lib/trpc-error";
+import { useConfirmLeave } from "@/composables/useConfirmLeave";
 import { motion } from "motion-v";
 import { Icon } from "@iconify/vue";
 import { trpc } from "@/lib/trpc";
@@ -53,73 +53,11 @@ const categories = ref<{ id: string; name: string; slug: string }[]>([]);
 const submitError = ref<string | null>(null);
 const isSubmitting = ref(false);
 const dragFromIndex = ref<number | null>(null);
-
-const errors = ref<PostErrors>({});
-const hasAttempted = ref(false);
 const busy = computed(() => isUploading.value || isSubmitting.value);
-
-const leaveDialogOpen = ref(false);
-const isSaved = ref(false);
-const allowLeave = ref(false);
-
-const startPosition = router.options.history.state.position as number;
-let pendingTo: string | null = null;
-let pendingDelta = 0;
-
-// Prompt only for real unsaved edits, never during or after a save
-const shouldGuard = computed(
-  () => isDirty.value && !isSaved.value && !isSubmitting.value && !allowLeave.value,
-);
-
-onBeforeRouteLeave((to) => {
-  if (!shouldGuard.value) return true;
-  pendingDelta = (router.options.history.state.position as number) - startPosition;
-  pendingTo = to.fullPath;
-  leaveDialogOpen.value = true;
-  return false;
-});
-
-function leave() {
-  if (shouldGuard.value) {
-    pendingTo = null;
-    pendingDelta = 0;
-    leaveDialogOpen.value = true;
-    return;
-  }
-  router.back();
-}
-
-async function confirmLeave() {
-  const target = pendingTo;
-  const delta = pendingDelta;
-  pendingTo = null;
-  pendingDelta = 0;
-
-  allowLeave.value = true;
-
-  if (delta !== 0) {
-    router.go(delta);
-  } else if (target) {
-    try {
-      await router.push(target);
-    } catch {
-      allowLeave.value = false;
-    }
-  } else {
-    router.back();
-  }
-}
-
-// Tab close, refresh, or typing a new URL. Browsers show their own generic prompt here.
-function onBeforeUnload(e: BeforeUnloadEvent) {
-  if (!shouldGuard.value) return;
-  e.preventDefault();
-}
-onMounted(() => window.addEventListener("beforeunload", onBeforeUnload));
-onBeforeUnmount(() => window.removeEventListener("beforeunload", onBeforeUnload));
 
 // Snapshot taken when the post loads, used to detect "no changes"
 const initial = ref("");
+
 function snapshot() {
   return JSON.stringify({
     d: description.value.trim(),
@@ -129,7 +67,13 @@ function snapshot() {
     r: removedImageIds.value,
   });
 }
+
 const isDirty = computed(() => snapshot() !== initial.value);
+
+const { dialogOpen, confirmLeave } = useConfirmLeave({
+  isDirty,
+  isSubmitting,
+});
 
 const {
   data: post,
@@ -157,11 +101,7 @@ watch(
 );
 
 onMounted(async () => {
-  try {
-    categories.value = await trpc.tag.getCategories.query();
-  } catch {
-    submitError.value = "Couldn't load categories. Please refresh and try again.";
-  }
+  categories.value = await trpc.tag.getCategories.query();
 });
 
 function handleFileChange(e: Event) {
@@ -173,28 +113,25 @@ function handleFileChange(e: Event) {
 
 function handleDrop(e: DragEvent) {
   e.preventDefault();
-  if (busy.value) return;
-
   const files = Array.from(e.dataTransfer?.files ?? []).filter((f) => f.type.startsWith("image/"));
   addImages(files);
 }
 
 function onDragStart(index: number) {
-  if (busy.value) return;
   dragFromIndex.value = index;
 }
 
 function onDragOver(e: DragEvent, index: number) {
   e.preventDefault();
-  if (busy.value || dragFromIndex.value === null || dragFromIndex.value === index) return;
+  if (dragFromIndex.value === null || dragFromIndex.value === index) return;
   reorderImages(dragFromIndex.value, index);
   dragFromIndex.value = index;
 }
 
-// Never guarded: it must always clear the drag state
 function onDragEnd() {
   dragFromIndex.value = null;
 }
+
 const gridClass = computed(() => {
   const count = images.value.length;
   if (count === 1) return "grid-single";
@@ -208,62 +145,10 @@ function previewUrl(img: (typeof images.value)[number]) {
   return img.kind === "existing" ? img.imageUrl : img.preview;
 }
 
-function currentDraft() {
-  return {
-    files: images.value.map((i) => ({ file: i.kind === "existing" ? undefined : i.file })),
-    description: description.value.trim(),
-    categoryId: categoryId.value,
-    tags: tags.value,
-  };
-}
-
-function validate() {
-  const result = validatePostEdit(currentDraft());
-  const next: PostErrors = result.success ? {} : { ...result.errors };
-
-  // Post's category may have been removed since it was created
-  if (
-    !next.categoryId &&
-    categories.value.length &&
-    !categories.value.some((c) => c.id === categoryId.value)
-  ) {
-    next.categoryId = "That category is no longer available. Please pick another.";
-  }
-  errors.value = next;
-  return Object.keys(next).length === 0;
-}
-
-// Image problems (oversize, not an image) show immediately; the rest after the first submit
-watch(
-  images,
-  () => {
-    if (hasAttempted.value) return validate();
-    const r = validatePostEdit(currentDraft());
-    errors.value = !r.success && r.errors.files ? { files: r.errors.files } : {};
-  },
-  { deep: true },
-);
-
-watch([description, categoryId, tags], () => hasAttempted.value && validate(), { deep: true });
-
-const descriptionTooLong = computed(() => description.value.length > 2000);
-
 async function handleSubmit() {
-  if (busy.value) return;
-  hasAttempted.value = true;
+  isSubmitting.value = true;
   submitError.value = null;
 
-  if (!validate()) {
-    nextTick(() =>
-      document
-        .querySelector('[data-invalid="true"]')
-        ?.scrollIntoView({ behavior: "smooth", block: "center" }),
-    );
-    return;
-  }
-  if (!isDirty.value) return router.back(); // nothing to save
-
-  isSubmitting.value = true;
   try {
     const finalImages = await uploadAndCollect();
 
@@ -275,33 +160,17 @@ async function handleSubmit() {
       images: finalImages,
       removedImageIds: removedImageIds.value,
     });
-  } catch (e) {
-    const parsed = extractFieldErrors(e);
-    if (parsed) {
-      errors.value = parsed.fields;
-      submitError.value = parsed.general;
-      nextTick(() =>
-        document
-          .querySelector('[data-invalid="true"]')
-          ?.scrollIntoView({ behavior: "smooth", block: "center" }),
-      );
-    } else {
-      submitError.value = extractTrpcError(e);
-    }
-    isSubmitting.value = false;
-    return;
-  }
 
-  // The post is saved at this point. Cache refresh is best-effort and must not report a failure.
-  try {
     const me = await trpc.profile.getMe.query();
+    queryClient.invalidateQueries({ queryKey: ["post", postId.value] });
     queryClient.invalidateQueries({ queryKey: ["posts", me.username] });
-  } catch {}
-  queryClient.invalidateQueries({ queryKey: ["post", postId.value] });
-  queryClient.invalidateQueries({ queryKey: ["feed"] });
-  isSubmitting.value = false;
-  isSaved.value = true;
-  router.back();
+    queryClient.invalidateQueries({ queryKey: ["feed"] });
+    router.back();
+  } catch (e) {
+    submitError.value = extractTrpcError(e);
+  } finally {
+    isSubmitting.value = false;
+  }
 }
 </script>
 
@@ -310,7 +179,7 @@ async function handleSubmit() {
     class="min-h-screen pt-4 sm:pt-0 pb-20 flex flex-col bg-neutral-100 gap-4 sm:gap-2 px-8 xs:px-5 max-w-xl mx-auto"
   >
     <div class="flex items-center gap-2">
-      <Button variant="ghost" size="icon" @click="leave">
+      <Button variant="ghost" size="icon" @click="router.back()">
         <Icon icon="ph:arrow-left" class="size-5 mt-0.5" />
       </Button>
       <h1 class="text-xl font-bold">Edit Post</h1>
@@ -385,9 +254,9 @@ async function handleSubmit() {
                     group: !busy,
                   }"
                   :draggable="!busy"
-                  @dragstart="onDragStart(index)"
-                  @dragover="onDragOver($event, index)"
-                  @dragend="onDragEnd"
+                  @dragstart="!busy && onDragStart(index)"
+                  @dragover="!busy && onDragOver($event, index)"
+                  @dragend="!busy && onDragEnd()"
                 >
                   <img :src="previewUrl(image)" class="size-full object-cover" />
 
@@ -421,7 +290,6 @@ async function handleSubmit() {
               <div
                 :class="[
                   'border-2 border-dashed rounded-lg text-center transition',
-                  errors.files && 'border-destructive bg-destructive/5',
                   busy
                     ? 'opacity-50 cursor-not-allowed'
                     : 'cursor-default hover:border-neutral-400/60 hover:bg-neutral-100',
@@ -452,17 +320,17 @@ async function handleSubmit() {
               </div>
 
               <p
-                v-if="errors.files || uploadError"
+                v-if="uploadError"
                 role="alert"
                 class="text-sm text-destructive flex items-center gap-1.5"
               >
                 <Icon icon="ph:warning-circle" />
-                {{ errors.files ?? uploadError }}
+                {{ uploadError }}
               </p>
             </div>
 
             <!-- Description -->
-            <div class="relative space-y-1.5" :data-invalid="!!errors.description">
+            <div class="relative space-y-1.5">
               <Label for="description">Description</Label>
               <Textarea
                 class="text-sm"
@@ -470,57 +338,28 @@ async function handleSubmit() {
                 v-model="description"
                 placeholder="Tell people about this work..."
                 :disabled="busy"
-                :aria-invalid="!!errors.description"
                 rows="4"
               />
-              <p
-                class="absolute right-0 text-xs text-right"
-                :class="descriptionTooLong ? 'text-destructive' : 'text-muted-foreground'"
-              >
+              <p class="absolute right-0 text-xs text-muted-foreground text-right">
                 {{ description.length }} / 2000
-              </p>
-              <p
-                v-if="errors.description"
-                role="alert"
-                class="text-sm text-destructive pt-4 flex items-center gap-1.5"
-              >
-                <Icon icon="ph:warning-circle" />
-                {{ errors.description }}
               </p>
             </div>
 
             <!-- Category -->
-            <div class="space-y-1.5" :data-invalid="!!errors.categoryId">
+            <div class="space-y-1.5">
               <Label for="category">Category</Label>
               <CategoryCombobox
                 id="category"
                 v-model="categoryId"
                 :categories="categories"
                 :disabled="busy"
-                :aria-invalid="!!errors.categoryId"
               />
-              <p
-                v-if="errors.categoryId"
-                role="alert"
-                class="text-sm text-destructive flex items-center gap-1.5"
-              >
-                <Icon icon="ph:warning-circle" />
-                {{ errors.categoryId }}
-              </p>
             </div>
 
             <!-- Tags -->
-            <div class="space-y-1.5" :data-invalid="!!errors.tags">
+            <div class="space-y-1.5">
               <Label>Tags</Label>
               <TagSuggestInput v-model="tags" :disabled="busy" />
-              <p
-                v-if="errors.tags"
-                role="alert"
-                class="text-sm text-destructive flex items-center gap-1.5"
-              >
-                <Icon icon="ph:warning-circle" />
-                {{ errors.tags }}
-              </p>
             </div>
 
             <p
@@ -538,7 +377,7 @@ async function handleSubmit() {
                 variant="outline"
                 class="flex-1"
                 :disabled="busy"
-                @click="leave"
+                @click="router.back()"
               >
                 Cancel
               </Button>
@@ -552,7 +391,7 @@ async function handleSubmit() {
       </Card>
     </motion.div>
 
-    <AlertDialog v-model:open="leaveDialogOpen">
+    <AlertDialog v-model:open="dialogOpen">
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Discard your changes?</AlertDialogTitle>

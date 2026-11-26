@@ -220,7 +220,6 @@ function closePost() {
             </MarkerIcon>
             <MarkerContent>{{ feedStore.pendingPost?.error }}</MarkerContent>
             <Button
-              v-if="feedStore.pendingPost?.retryable"
               variant="secondary"
               size="sm"
               class="px-2.5 text-text hover:text-neutral-600 hover:bg-white"

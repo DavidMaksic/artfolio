@@ -2,8 +2,6 @@ import type { QueryClient } from "@tanstack/vue-query";
 import type { FeedItem } from "@artfolio/shared";
 
 import { uploadImages, type UploadedImage } from "@/composables/usePostImageUpload";
-import { validatePostDraft } from "@/lib/post-validation";
-import { createPostSchema } from "@artfolio/shared";
 import { extractTrpcError } from "@/lib/trpc-error";
 import { defineStore } from "pinia";
 import { trpc } from "@/lib/trpc";
@@ -22,17 +20,9 @@ export interface PostDraft {
 interface PendingPost {
   status: "uploading" | "error";
   error: string | null;
-  retryable: boolean;
   draft: PostDraft;
+  // Kept so a retry after a failed create doesn't upload the images again
   uploaded: UploadedImage[] | null;
-}
-
-class PostValidationError extends Error {}
-
-function isNonRetryable(e: unknown) {
-  if (e instanceof PostValidationError) return true;
-  const code = (e as { data?: { code?: string } })?.data?.code; // TRPCClientError
-  return code === "BAD_REQUEST" || code === "UNAUTHORIZED" || code === "FORBIDDEN";
 }
 
 export const useFeedStore = defineStore("feed", () => {
@@ -65,17 +55,12 @@ export const useFeedStore = defineStore("feed", () => {
       const uploaded = current.uploaded ?? (await uploadImages(draft.files));
       if (pendingPost.value) pendingPost.value.uploaded = uploaded;
 
-      const payload = createPostSchema.safeParse({
+      const { id } = await trpc.post.create.mutate({
         description: draft.description || undefined,
         categoryId: draft.categoryId,
         tags: draft.tags,
         images: uploaded,
       });
-      if (!payload.success) {
-        throw new PostValidationError(payload.error.issues[0]?.message ?? "Post data is invalid");
-      }
-
-      const { id } = await trpc.post.create.mutate(payload.data);
 
       justCreatedPost.value = {
         id,
@@ -118,31 +103,15 @@ export const useFeedStore = defineStore("feed", () => {
       queryClient.invalidateQueries({ queryKey: ["feed"] });
     } catch (e) {
       if (pendingPost.value) {
-        pendingPost.value = {
-          ...pendingPost.value,
-          status: "error",
-          error: e instanceof PostValidationError ? e.message : extractTrpcError(e),
-          retryable: !isNonRetryable(e),
-        };
+        pendingPost.value = { ...pendingPost.value, status: "error", error: extractTrpcError(e) };
       }
     }
   }
 
   function startPosting(draft: PostDraft, queryClient: QueryClient) {
-    if (pendingPost.value) return false;
-    const check = validatePostDraft(draft);
-    if (!check.success) return false;
-
-    pendingPost.value = {
-      status: "uploading",
-      error: null,
-      retryable: true,
-      draft,
-      uploaded: null,
-    };
-
+    if (pendingPost.value) return;
+    pendingPost.value = { status: "uploading", error: null, draft, uploaded: null };
     void runPost(queryClient);
-    return true;
   }
 
   function retryPosting(queryClient: QueryClient) {

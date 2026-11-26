@@ -4,6 +4,7 @@ import { useQuery, useMutation, useQueryClient, useInfiniteQuery } from "@tansta
 import { useEventListener, useTextareaAutosize } from "@vueuse/core";
 import { computed, ref, useTemplateRef, watch } from "vue";
 import { formatDistanceToNow } from "date-fns";
+import { cn, formatDate } from "@/lib/utils";
 import { useEngagement } from "@/composables/useEngagement";
 import { useAuthStore } from "@/stores/auth.store";
 import { useRouter } from "vue-router";
@@ -11,7 +12,6 @@ import { nextTick } from "vue";
 import { motion } from "motion-v";
 import { Icon } from "@iconify/vue";
 import { trpc } from "@/lib/trpc";
-import { cn } from "@/lib/utils";
 
 import {
   DropdownMenu,
@@ -34,7 +34,12 @@ import { useFollow } from "@/composables/useFollow";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+
+import TooltipProvider from "@/components/ui/tooltip/TooltipProvider.vue";
+import TooltipContent from "@/components/ui/tooltip/TooltipContent.vue";
+import TooltipTrigger from "@/components/ui/tooltip/TooltipTrigger.vue";
 import PostOptions from "@/components/post/PostOptions.vue";
+import Tooltip from "@/components/ui/tooltip/Tooltip.vue";
 
 const props = defineProps<{
   post: PostDetail | undefined;
@@ -442,9 +447,19 @@ watch(
                       </span>
                     </div>
 
-                    <p class="text-xs text-muted-foreground">
-                      <span class="mr-0.5">•</span>
-                      {{ formatDistanceToNow(comment.createdAt, { addSuffix: false }) }}
+                    <p class="text-xs flex items-center gap-1.5 text-muted-foreground">
+                      <span>•</span>
+
+                      <TooltipProvider :delayDuration="700">
+                        <Tooltip>
+                          <TooltipTrigger>{{
+                            formatDistanceToNow(comment.createdAt, { addSuffix: false })
+                          }}</TooltipTrigger>
+                          <TooltipContent>
+                            <span>{{ formatDate(post.createdAt) }}</span>
+                          </TooltipContent>
+                        </Tooltip>
+                      </TooltipProvider>
                     </p>
                   </div>
 

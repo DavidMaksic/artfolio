@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import type { UpdateProfileInput } from "@artfolio/shared";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/vue-query";
+import { computed, ref, watch } from "vue";
 import { extractTrpcError } from "@/lib/trpc-error";
+import { useConfirmLeave } from "@/composables/useConfirmLeave";
 import { useAuthStore } from "@/stores/auth.store";
-import { ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { Icon } from "@iconify/vue";
 import { trpc } from "@/lib/trpc";
@@ -19,6 +20,7 @@ import {
   AlertDialogContent,
   AlertDialogDescription,
 } from "@/components/ui/alert-dialog";
+
 import ProfileImageUpload from "@/components/profile/ProfileImageUpload.vue";
 import { Card, CardContent } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
@@ -42,6 +44,20 @@ const website = ref("");
 const availableForCommissions = ref(false);
 const pendingProfileImage = ref<File | null>(null);
 
+const initial = ref("");
+
+function snapshot() {
+  return JSON.stringify({
+    username: username.value,
+    displayName: displayName.value,
+    bio: bio.value,
+    location: location.value,
+    website: website.value,
+    availableForCommissions: availableForCommissions.value,
+    profileImage: pendingProfileImage.value?.name ?? null,
+  });
+}
+
 const { data: profile, isPending: isLoadingProfile } = useQuery({
   queryKey: ["profile", "me"],
   queryFn: () => trpc.profile.getMe.query(),
@@ -57,6 +73,7 @@ watch(
     location.value = p.location ?? "";
     website.value = p.website ?? "";
     availableForCommissions.value = p.availableForCommissions;
+    initial.value = snapshot();
   },
   { immediate: true },
 );
@@ -104,6 +121,10 @@ const { mutate, isPending } = useMutation({
   },
   onError: (err) => (error.value = extractTrpcError(err)),
 });
+
+const isDirty = computed(() => snapshot() !== initial.value);
+
+const { dialogOpen, confirmLeave } = useConfirmLeave({ isDirty, isSubmitting: isPending });
 
 function onSubmit(e: SubmitEvent) {
   e.preventDefault();
@@ -323,10 +344,6 @@ function onSubmit(e: SubmitEvent) {
                 <Icon v-if="isPending" icon="ph:spinner" class="animate-spin mr-2" />
                 {{ isPending ? "Saving..." : "Save changes" }}
               </Button>
-
-              <div class="flex gap-2 pt-1">
-                <!-- existing cancel + save buttons -->
-              </div>
             </div>
           </form>
         </CardContent>
@@ -379,6 +396,27 @@ function onSubmit(e: SubmitEvent) {
           </div>
         </CardContent>
       </Card>
+
+      <AlertDialog v-model:open="dialogOpen">
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Discard your changes?</AlertDialogTitle>
+            <AlertDialogDescription>
+              You have unsaved changes to your profile. If you leave now, they will be lost.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep editing</AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              class="from-red-700/70 to-red-700/70 hover:from-red-700/80 hover:to-red-700/80"
+              @click="confirmLeave"
+            >
+              Discard changes
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </template>
   </div>
 </template>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, watch, nextTick } from "vue";
-import { validatePostDraft, type PostErrors } from "@/lib/post-validation";
+import { ref, computed, onMounted } from "vue";
 import { usePostImageUpload } from "@/composables/usePostImageUpload";
+import { useConfirmLeave } from "@/composables/useConfirmLeave";
 import { useQueryClient } from "@tanstack/vue-query";
 import { useFeedStore } from "@/stores/feed.store";
 import { useRouter } from "vue-router";
@@ -12,6 +12,17 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+
+import {
+  AlertDialog,
+  AlertDialogTitle,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogContent,
+  AlertDialogDescription,
+} from "@/components/ui/alert-dialog";
 
 import CategoryCombobox from "@/components/CategoryCombobox.vue";
 import TagSuggestInput from "@/components/TagSuggestInput.vue";
@@ -34,42 +45,20 @@ const categoryId = ref("");
 const tags = ref<string[]>([]);
 const submitError = ref<string | null>(null);
 const categories = ref<{ id: string; name: string; slug: string }[]>([]);
-
 const dragFromIndex = ref<number | null>(null);
 
-const errors = ref<PostErrors>({});
-const hasAttempted = ref(false);
+const isDirty = computed(
+  () =>
+    images.value.length > 0 ||
+    description.value.trim().length > 0 ||
+    categoryId.value !== "" ||
+    tags.value.length > 0,
+);
 
-onMounted(async () => {
-  try {
-    categories.value = await trpc.tag.getCategories.query();
-  } catch {
-    submitError.value = "Couldn't load categories. Please refresh and try again.";
-  }
-});
+const { dialogOpen, confirmLeave } = useConfirmLeave({ isDirty });
 
 onMounted(async () => {
   categories.value = await trpc.tag.getCategories.query();
-});
-
-function currentDraft() {
-  return {
-    files: images.value.map(({ file, order }) => ({ file, order })),
-    description: description.value.trim(),
-    categoryId: categoryId.value,
-    tags: tags.value,
-  };
-}
-
-function validate() {
-  const result = validatePostDraft(currentDraft());
-  errors.value = result.success ? {} : result.errors;
-  return result.success;
-}
-
-// After the first failed attempt, errors update live and disappear as the user fixes them
-watch([images, description, categoryId, tags], () => hasAttempted.value && validate(), {
-  deep: true,
 });
 
 function handleFileChange(e: Event) {
@@ -112,30 +101,27 @@ const gridClass = computed(() => {
 // A pending post (uploading, or failed and awaiting retry) locks the form
 const isSubmitting = computed(() => !!feedStore.pendingPost);
 
-const descriptionTooLong = computed(() => description.value.length > 2000);
+const canSubmit = computed(
+  () => images.value.length > 0 && categoryId.value !== "" && !isSubmitting.value,
+);
 
 function handleSubmit() {
-  if (isSubmitting.value) return;
-  hasAttempted.value = true;
-  submitError.value = null;
-
-  if (!validate()) {
-    nextTick(() =>
-      document
-        .querySelector('[data-invalid="true"]')
-        ?.scrollIntoView({ behavior: "smooth", block: "center" }),
-    );
-    return;
-  }
-
+  if (!canSubmit.value) return;
   const category = categories.value.find((c) => c.id === categoryId.value);
-  if (!category) {
-    errors.value = { categoryId: "That category is no longer available" };
-    return;
-  }
+  if (!category) return;
 
-  feedStore.startPosting({ ...currentDraft(), category, files: currentDraft().files }, queryClient);
-  reset();
+  feedStore.startPosting(
+    {
+      files: images.value.map(({ file, order }) => ({ file, order })),
+      description: description.value.trim(),
+      categoryId: categoryId.value,
+      category,
+      tags: [...tags.value],
+    },
+    queryClient,
+  );
+
+  reset(); // revokes the preview URLs; the store holds the File objects
   router.push({ name: "home" });
 }
 </script>
@@ -155,7 +141,7 @@ function handleSubmit() {
       <CardContent>
         <form class="space-y-5" @submit.prevent="handleSubmit">
           <!-- Image Upload -->
-          <div class="space-y-2" :data-invalid="!!errors.files">
+          <div class="space-y-2">
             <Label>Images</Label>
 
             <!-- Grid -->
@@ -206,7 +192,6 @@ function handleSubmit() {
             <div
               :class="[
                 'border-2 border-dashed rounded-lg text-center transition duration-200',
-                errors.files && 'border-destructive bg-destructive/5',
                 isSubmitting
                   ? 'opacity-50 cursor-not-allowed'
                   : 'cursor-default hover:border-neutral-400/60 hover:bg-neutral-100',
@@ -240,75 +225,46 @@ function handleSubmit() {
             </div>
 
             <p
-              v-if="errors.files || uploadError"
+              v-if="uploadError"
               role="alert"
               class="text-sm text-destructive flex items-center gap-1.5"
             >
               <Icon icon="ph:warning-circle" />
-              {{ errors.files ?? uploadError }}
+              {{ uploadError }}
             </p>
           </div>
 
           <!-- Description -->
-          <div class="relative space-y-1.5" :data-invalid="!!errors.description">
+          <div class="relative space-y-1.5">
             <Label for="description">Description</Label>
             <Textarea
               class="text-sm"
               id="description"
-              rows="4"
               v-model="description"
               placeholder="Tell people about this work..."
               :disabled="isSubmitting"
-              :aria-invalid="!!errors.description"
+              rows="4"
             />
-            <p
-              class="absolute right-0 text-xs text-right"
-              :class="descriptionTooLong ? 'text-destructive' : 'text-muted-foreground'"
-            >
+            <p class="absolute right-0 text-xs text-muted-foreground text-right">
               {{ description.length }} / 2000
-            </p>
-            <p
-              v-if="errors.description"
-              role="alert"
-              class="text-sm text-destructive pt-4 flex items-center gap-1.5"
-            >
-              <Icon icon="ph:warning-circle" />
-              {{ errors.description }}
             </p>
           </div>
 
           <!-- Category -->
-          <div class="space-y-1.5" :data-invalid="!!errors.categoryId">
+          <div class="space-y-1.5">
             <Label for="category">Category</Label>
             <CategoryCombobox
               id="category"
               v-model="categoryId"
               :categories="categories"
               :disabled="isSubmitting"
-              :aria-invalid="!!errors.categoryId"
             />
-            <p
-              v-if="errors.categoryId"
-              role="alert"
-              class="text-sm text-destructive flex items-center gap-1.5"
-            >
-              <Icon icon="ph:warning-circle" />
-              {{ errors.categoryId }}
-            </p>
           </div>
 
           <!-- Tags -->
-          <div class="space-y-1.5" :data-invalid="!!errors.tags">
+          <div class="space-y-1.5">
             <Label>Tags</Label>
             <TagSuggestInput v-model="tags" :disabled="isSubmitting" />
-            <p
-              v-if="errors.tags"
-              role="alert"
-              class="text-sm text-destructive flex items-center gap-1.5"
-            >
-              <Icon icon="ph:warning-circle" />
-              {{ errors.tags }}
-            </p>
           </div>
 
           <p
@@ -330,7 +286,7 @@ function handleSubmit() {
             >
               Cancel
             </Button>
-            <Button type="submit" class="flex-1 shadow-none" :disabled="isSubmitting">
+            <Button type="submit" class="flex-1 shadow-none" :disabled="!canSubmit">
               <Icon v-if="isSubmitting" icon="ph:spinner" class="animate-spin mr-2" />
               {{ isSubmitting ? "Publishing..." : "Publish" }}
             </Button>
@@ -339,6 +295,27 @@ function handleSubmit() {
       </CardContent>
     </Card>
   </div>
+
+  <AlertDialog v-model:open="dialogOpen">
+    <AlertDialogContent>
+      <AlertDialogHeader>
+        <AlertDialogTitle>Discard your post?</AlertDialogTitle>
+        <AlertDialogDescription>
+          You haven't published this post yet. If you leave, it will be lost.
+        </AlertDialogDescription>
+      </AlertDialogHeader>
+      <AlertDialogFooter>
+        <AlertDialogCancel>Keep editing</AlertDialogCancel>
+        <AlertDialogAction
+          variant="destructive"
+          class="from-red-700/70 to-red-700/70 hover:from-red-700/80 hover:to-red-700/80"
+          @click="confirmLeave"
+        >
+          Discard post
+        </AlertDialogAction>
+      </AlertDialogFooter>
+    </AlertDialogContent>
+  </AlertDialog>
 </template>
 
 <style scoped>

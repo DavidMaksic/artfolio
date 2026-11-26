@@ -7,12 +7,18 @@ import { useQueryClient } from "@tanstack/vue-query";
 import { useEngagement } from "@/composables/useEngagement";
 import { useMediaQuery } from "@vueuse/core";
 import { useAuthStore } from "@/stores/auth.store";
+import { formatDate } from "@/lib/utils";
 import { useFollow } from "@/composables/useFollow";
 import { useRouter } from "vue-router";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Icon } from "@iconify/vue";
+
+import TooltipProvider from "@/components/ui/tooltip/TooltipProvider.vue";
+import TooltipContent from "@/components/ui/tooltip/TooltipContent.vue";
+import TooltipTrigger from "@/components/ui/tooltip/TooltipTrigger.vue";
 import PostOptions from "@/components/post/PostOptions.vue";
+import Tooltip from "@/components/ui/tooltip/Tooltip.vue";
 
 const props = defineProps<{
   post: FeedItem;
@@ -112,9 +118,20 @@ watch(
               {{ post.profile.displayName ?? post.profile.username }}
             </p>
           </div>
-          <p class="text-xs text-muted-foreground">
-            <span class="mr-0.5">•</span>
-            {{ formatDistanceToNow(post.createdAt, { addSuffix: false }) }}
+
+          <p class="text-xs flex items-center gap-1.5 text-muted-foreground">
+            <span>•</span>
+
+            <TooltipProvider :delayDuration="700">
+              <Tooltip>
+                <TooltipTrigger>{{
+                  formatDistanceToNow(post.createdAt, { addSuffix: false })
+                }}</TooltipTrigger>
+                <TooltipContent>
+                  <span>{{ formatDate(post.createdAt) }}</span>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
           </p>
         </div>
 
