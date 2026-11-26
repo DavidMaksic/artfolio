@@ -1,9 +1,6 @@
 <script setup lang="ts">
 import EmailLayout from './components/EmailLayout.vue';
 
-// TODO: Tooltip arrow needs fixing
-// TODO: Tsc vs node watcher diff
-
 defineProps<{ url: string; logoUrl: string; preview: string }>();
 </script>
 

@@ -37,7 +37,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits);
       <slot />
 
       <TooltipArrow
-        class="bg-[#6f6277] fill-[#6f6277] z-40 size-2.5 translate-y-[calc(-50%_-_2px)] rotate-45 rounded-xs"
+        class="bg-[color-mix(in_srgb,var(--color-blue-accent-400),var(--color-red-accent-300))] fill-[color-mix(in_srgb,var(--color-blue-accent-400),var(--color-red-accent-300))] z-40 size-2.5 translate-y-[calc(-50%_-_2px)] rotate-45 rounded-xs"
       />
     </TooltipContent>
   </TooltipPortal>

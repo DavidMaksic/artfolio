@@ -127,7 +127,7 @@ watch(
                 <TooltipTrigger>{{
                   formatDistanceToNow(post.createdAt, { addSuffix: false })
                 }}</TooltipTrigger>
-                <TooltipContent>
+                <TooltipContent :side-offset="2">
                   <span>{{ formatDate(post.createdAt) }}</span>
                 </TooltipContent>
               </Tooltip>
