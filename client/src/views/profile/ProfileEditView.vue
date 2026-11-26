@@ -5,7 +5,6 @@ import { extractTrpcError } from "@/lib/trpc-error";
 import { useAuthStore } from "@/stores/auth.store";
 import { ref, watch } from "vue";
 import { useRouter } from "vue-router";
-import { computed } from "vue";
 import { Icon } from "@iconify/vue";
 import { trpc } from "@/lib/trpc";
 
@@ -32,8 +31,6 @@ import { Label } from "@/components/ui/label";
 const router = useRouter();
 const queryClient = useQueryClient();
 const auth = useAuthStore();
-const me = computed(() => auth.me);
-
 const error = ref<string | null>(null);
 
 const username = ref("");

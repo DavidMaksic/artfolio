@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, watch } from "vue";
+import { ref, computed, onMounted, watch, nextTick, onBeforeUnmount } from "vue";
+import { useRoute, useRouter, onBeforeRouteLeave } from "vue-router";
+import { extractFieldErrors, extractTrpcError } from "@/lib/trpc-error";
+import { validatePostEdit, type PostErrors } from "@/lib/post-validation";
 import { useQuery, useQueryClient } from "@tanstack/vue-query";
-import { useRoute, useRouter } from "vue-router";
 import { usePostImageEdit } from "@/composables/usePostImageEdit";
-import { extractTrpcError } from "@/lib/trpc-error";
 import { motion } from "motion-v";
 import { Icon } from "@iconify/vue";
 import { trpc } from "@/lib/trpc";
@@ -13,6 +14,17 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+
+import {
+  AlertDialog,
+  AlertDialogTitle,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogContent,
+  AlertDialogDescription,
+} from "@/components/ui/alert-dialog";
 
 import CategoryCombobox from "@/components/CategoryCombobox.vue";
 import TagSuggestInput from "@/components/TagSuggestInput.vue";
@@ -42,6 +54,83 @@ const submitError = ref<string | null>(null);
 const isSubmitting = ref(false);
 const dragFromIndex = ref<number | null>(null);
 
+const errors = ref<PostErrors>({});
+const hasAttempted = ref(false);
+const busy = computed(() => isUploading.value || isSubmitting.value);
+
+const leaveDialogOpen = ref(false);
+const isSaved = ref(false);
+const allowLeave = ref(false);
+
+const startPosition = router.options.history.state.position as number;
+let pendingTo: string | null = null;
+let pendingDelta = 0;
+
+// Prompt only for real unsaved edits, never during or after a save
+const shouldGuard = computed(
+  () => isDirty.value && !isSaved.value && !isSubmitting.value && !allowLeave.value,
+);
+
+onBeforeRouteLeave((to) => {
+  if (!shouldGuard.value) return true;
+  pendingDelta = (router.options.history.state.position as number) - startPosition;
+  pendingTo = to.fullPath;
+  leaveDialogOpen.value = true;
+  return false;
+});
+
+function leave() {
+  if (shouldGuard.value) {
+    pendingTo = null;
+    pendingDelta = 0;
+    leaveDialogOpen.value = true;
+    return;
+  }
+  router.back();
+}
+
+async function confirmLeave() {
+  const target = pendingTo;
+  const delta = pendingDelta;
+  pendingTo = null;
+  pendingDelta = 0;
+
+  allowLeave.value = true;
+
+  if (delta !== 0) {
+    router.go(delta);
+  } else if (target) {
+    try {
+      await router.push(target);
+    } catch {
+      allowLeave.value = false;
+    }
+  } else {
+    router.back();
+  }
+}
+
+// Tab close, refresh, or typing a new URL. Browsers show their own generic prompt here.
+function onBeforeUnload(e: BeforeUnloadEvent) {
+  if (!shouldGuard.value) return;
+  e.preventDefault();
+}
+onMounted(() => window.addEventListener("beforeunload", onBeforeUnload));
+onBeforeUnmount(() => window.removeEventListener("beforeunload", onBeforeUnload));
+
+// Snapshot taken when the post loads, used to detect "no changes"
+const initial = ref("");
+function snapshot() {
+  return JSON.stringify({
+    d: description.value.trim(),
+    c: categoryId.value,
+    t: tags.value,
+    i: images.value.map((i) => (i.kind === "existing" ? i.id : i.preview)),
+    r: removedImageIds.value,
+  });
+}
+const isDirty = computed(() => snapshot() !== initial.value);
+
 const {
   data: post,
   isPending,
@@ -62,12 +151,17 @@ watch(
     categoryId.value = p.categoryId;
     tags.value = p.tags.map((t) => t.name);
     initFromExisting(p.images);
+    initial.value = snapshot();
   },
   { immediate: true },
 );
 
 onMounted(async () => {
-  categories.value = await trpc.tag.getCategories.query();
+  try {
+    categories.value = await trpc.tag.getCategories.query();
+  } catch {
+    submitError.value = "Couldn't load categories. Please refresh and try again.";
+  }
 });
 
 function handleFileChange(e: Event) {
@@ -79,25 +173,28 @@ function handleFileChange(e: Event) {
 
 function handleDrop(e: DragEvent) {
   e.preventDefault();
+  if (busy.value) return;
+
   const files = Array.from(e.dataTransfer?.files ?? []).filter((f) => f.type.startsWith("image/"));
   addImages(files);
 }
 
 function onDragStart(index: number) {
+  if (busy.value) return;
   dragFromIndex.value = index;
 }
 
 function onDragOver(e: DragEvent, index: number) {
   e.preventDefault();
-  if (dragFromIndex.value === null || dragFromIndex.value === index) return;
+  if (busy.value || dragFromIndex.value === null || dragFromIndex.value === index) return;
   reorderImages(dragFromIndex.value, index);
   dragFromIndex.value = index;
 }
 
+// Never guarded: it must always clear the drag state
 function onDragEnd() {
   dragFromIndex.value = null;
 }
-
 const gridClass = computed(() => {
   const count = images.value.length;
   if (count === 1) return "grid-single";
@@ -111,16 +208,62 @@ function previewUrl(img: (typeof images.value)[number]) {
   return img.kind === "existing" ? img.imageUrl : img.preview;
 }
 
-const canSubmit = computed(
-  () =>
-    images.value.length > 0 && categoryId.value !== "" && !isUploading.value && !isSubmitting.value,
+function currentDraft() {
+  return {
+    files: images.value.map((i) => ({ file: i.kind === "existing" ? undefined : i.file })),
+    description: description.value.trim(),
+    categoryId: categoryId.value,
+    tags: tags.value,
+  };
+}
+
+function validate() {
+  const result = validatePostEdit(currentDraft());
+  const next: PostErrors = result.success ? {} : { ...result.errors };
+
+  // Post's category may have been removed since it was created
+  if (
+    !next.categoryId &&
+    categories.value.length &&
+    !categories.value.some((c) => c.id === categoryId.value)
+  ) {
+    next.categoryId = "That category is no longer available. Please pick another.";
+  }
+  errors.value = next;
+  return Object.keys(next).length === 0;
+}
+
+// Image problems (oversize, not an image) show immediately; the rest after the first submit
+watch(
+  images,
+  () => {
+    if (hasAttempted.value) return validate();
+    const r = validatePostEdit(currentDraft());
+    errors.value = !r.success && r.errors.files ? { files: r.errors.files } : {};
+  },
+  { deep: true },
 );
 
+watch([description, categoryId, tags], () => hasAttempted.value && validate(), { deep: true });
+
+const descriptionTooLong = computed(() => description.value.length > 2000);
+
 async function handleSubmit() {
-  if (!canSubmit.value) return;
-  isSubmitting.value = true;
+  if (busy.value) return;
+  hasAttempted.value = true;
   submitError.value = null;
 
+  if (!validate()) {
+    nextTick(() =>
+      document
+        .querySelector('[data-invalid="true"]')
+        ?.scrollIntoView({ behavior: "smooth", block: "center" }),
+    );
+    return;
+  }
+  if (!isDirty.value) return router.back(); // nothing to save
+
+  isSubmitting.value = true;
   try {
     const finalImages = await uploadAndCollect();
 
@@ -132,17 +275,33 @@ async function handleSubmit() {
       images: finalImages,
       removedImageIds: removedImageIds.value,
     });
-
-    const me = await trpc.profile.getMe.query();
-    queryClient.invalidateQueries({ queryKey: ["post", postId.value] });
-    queryClient.invalidateQueries({ queryKey: ["posts", me.username] });
-    queryClient.invalidateQueries({ queryKey: ["feed"] });
-    router.back();
   } catch (e) {
-    submitError.value = extractTrpcError(e);
-  } finally {
+    const parsed = extractFieldErrors(e);
+    if (parsed) {
+      errors.value = parsed.fields;
+      submitError.value = parsed.general;
+      nextTick(() =>
+        document
+          .querySelector('[data-invalid="true"]')
+          ?.scrollIntoView({ behavior: "smooth", block: "center" }),
+      );
+    } else {
+      submitError.value = extractTrpcError(e);
+    }
     isSubmitting.value = false;
+    return;
   }
+
+  // The post is saved at this point. Cache refresh is best-effort and must not report a failure.
+  try {
+    const me = await trpc.profile.getMe.query();
+    queryClient.invalidateQueries({ queryKey: ["posts", me.username] });
+  } catch {}
+  queryClient.invalidateQueries({ queryKey: ["post", postId.value] });
+  queryClient.invalidateQueries({ queryKey: ["feed"] });
+  isSubmitting.value = false;
+  isSaved.value = true;
+  router.back();
 }
 </script>
 
@@ -151,7 +310,7 @@ async function handleSubmit() {
     class="min-h-screen pt-4 sm:pt-0 pb-20 flex flex-col bg-neutral-100 gap-4 sm:gap-2 px-8 xs:px-5 max-w-xl mx-auto"
   >
     <div class="flex items-center gap-2">
-      <Button variant="ghost" size="icon" @click="router.back()">
+      <Button variant="ghost" size="icon" @click="leave">
         <Icon icon="ph:arrow-left" class="size-5 mt-0.5" />
       </Button>
       <h1 class="text-xl font-bold">Edit Post</h1>
@@ -213,7 +372,7 @@ async function handleSubmit() {
           <form class="space-y-5" @submit.prevent="handleSubmit">
             <!-- Image Upload -->
             <div class="space-y-2">
-              <Label>Images <span class="text-destructive">*</span></Label>
+              <Label>Images</Label>
 
               <div v-if="images.length > 0" :class="['image-grid', gridClass]">
                 <div
@@ -222,13 +381,13 @@ async function handleSubmit() {
                   class="image-cell transition"
                   :class="{
                     'image-cell--large': gridClass === 'grid-three' && index === 0,
-                    'opacity-50 cursor-not-allowed!': isUploading || isSubmitting,
-                    group: !isUploading && !isSubmitting,
+                    'opacity-50 cursor-not-allowed!': busy,
+                    group: !busy,
                   }"
-                  :draggable="!isUploading && !isSubmitting"
-                  @dragstart="!isUploading && !isSubmitting && onDragStart(index)"
-                  @dragover="!isUploading && !isSubmitting && onDragOver($event, index)"
-                  @dragend="!isUploading && !isSubmitting && onDragEnd()"
+                  :draggable="!busy"
+                  @dragstart="onDragStart(index)"
+                  @dragover="onDragOver($event, index)"
+                  @dragend="onDragEnd"
                 >
                   <img :src="previewUrl(image)" class="size-full object-cover" />
 
@@ -247,7 +406,7 @@ async function handleSubmit() {
                   <button
                     type="button"
                     class="absolute top-1.5 right-1.5 bg-neutral-400/50 hover:bg-neutral-400/80 rounded-full p-1 transition z-10 disabled:pointer-events-none backdrop-blur-2xl"
-                    :disabled="isUploading || isSubmitting"
+                    :disabled="busy"
                     @click.stop="removeImage(index)"
                   >
                     <Icon
@@ -262,16 +421,15 @@ async function handleSubmit() {
               <div
                 :class="[
                   'border-2 border-dashed rounded-lg text-center transition',
-                  isUploading || isSubmitting
+                  errors.files && 'border-destructive bg-destructive/5',
+                  busy
                     ? 'opacity-50 cursor-not-allowed'
                     : 'cursor-default hover:border-neutral-400/60 hover:bg-neutral-100',
                   images.length > 0 ? 'py-3' : 'py-24 sm:py-14',
                 ]"
-                @drop="!isUploading && !isSubmitting && handleDrop($event)"
+                @drop="!busy && handleDrop($event)"
                 @dragover.prevent
-                @click="
-                  !isUploading && !isSubmitting && ($refs.fileInput as HTMLInputElement).click()
-                "
+                @click="!busy && ($refs.fileInput as HTMLInputElement).click()"
               >
                 <Icon
                   icon="ph:image-square-duotone"
@@ -294,46 +452,75 @@ async function handleSubmit() {
               </div>
 
               <p
-                v-if="uploadError"
+                v-if="errors.files || uploadError"
                 role="alert"
                 class="text-sm text-destructive flex items-center gap-1.5"
               >
                 <Icon icon="ph:warning-circle" />
-                {{ uploadError }}
+                {{ errors.files ?? uploadError }}
               </p>
             </div>
 
             <!-- Description -->
-            <div class="relative space-y-1.5">
+            <div class="relative space-y-1.5" :data-invalid="!!errors.description">
               <Label for="description">Description</Label>
               <Textarea
                 class="text-sm"
                 id="description"
                 v-model="description"
                 placeholder="Tell people about this work..."
-                :disabled="isUploading || isSubmitting"
+                :disabled="busy"
+                :aria-invalid="!!errors.description"
                 rows="4"
               />
-              <p class="absolute right-0 text-xs text-muted-foreground text-right">
+              <p
+                class="absolute right-0 text-xs text-right"
+                :class="descriptionTooLong ? 'text-destructive' : 'text-muted-foreground'"
+              >
                 {{ description.length }} / 2000
+              </p>
+              <p
+                v-if="errors.description"
+                role="alert"
+                class="text-sm text-destructive pt-4 flex items-center gap-1.5"
+              >
+                <Icon icon="ph:warning-circle" />
+                {{ errors.description }}
               </p>
             </div>
 
             <!-- Category -->
-            <div class="space-y-1.5">
-              <Label for="category">Category <span class="text-destructive">*</span></Label>
+            <div class="space-y-1.5" :data-invalid="!!errors.categoryId">
+              <Label for="category">Category</Label>
               <CategoryCombobox
                 id="category"
                 v-model="categoryId"
                 :categories="categories"
-                :disabled="isUploading || isSubmitting"
+                :disabled="busy"
+                :aria-invalid="!!errors.categoryId"
               />
+              <p
+                v-if="errors.categoryId"
+                role="alert"
+                class="text-sm text-destructive flex items-center gap-1.5"
+              >
+                <Icon icon="ph:warning-circle" />
+                {{ errors.categoryId }}
+              </p>
             </div>
 
             <!-- Tags -->
-            <div class="space-y-1.5">
+            <div class="space-y-1.5" :data-invalid="!!errors.tags">
               <Label>Tags</Label>
-              <TagSuggestInput v-model="tags" :disabled="isUploading || isSubmitting" />
+              <TagSuggestInput v-model="tags" :disabled="busy" />
+              <p
+                v-if="errors.tags"
+                role="alert"
+                class="text-sm text-destructive flex items-center gap-1.5"
+              >
+                <Icon icon="ph:warning-circle" />
+                {{ errors.tags }}
+              </p>
             </div>
 
             <p
@@ -350,12 +537,12 @@ async function handleSubmit() {
                 type="button"
                 variant="outline"
                 class="flex-1"
-                :disabled="isUploading || isSubmitting"
-                @click="router.back()"
+                :disabled="busy"
+                @click="leave"
               >
                 Cancel
               </Button>
-              <Button type="submit" class="flex-1 shadow-none" :disabled="!canSubmit">
+              <Button type="submit" class="flex-1 shadow-none" :disabled="isSubmitting">
                 <Icon v-if="isSubmitting" icon="ph:spinner" class="animate-spin mr-2" />
                 {{ isSubmitting ? "Saving..." : "Save changes" }}
               </Button>
@@ -364,6 +551,27 @@ async function handleSubmit() {
         </CardContent>
       </Card>
     </motion.div>
+
+    <AlertDialog v-model:open="leaveDialogOpen">
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Discard your changes?</AlertDialogTitle>
+          <AlertDialogDescription>
+            You have unsaved changes to this post. If you leave now, they will be lost.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Keep editing</AlertDialogCancel>
+          <AlertDialogAction
+            variant="destructive"
+            class="from-red-700/70 to-red-700/70 hover:from-red-700/80 hover:to-red-700/80"
+            @click="confirmLeave"
+          >
+            Discard changes
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   </div>
 </template>
 
