@@ -1,7 +1,7 @@
 import { betterAuth, generateId } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
+import { renderEmail } from '@/lib/emails/index.js';
 import { sendEmail } from '@/lib/mailer.js';
-import { vueEmail } from '@/lib/emails/index.js';
 import { emailOTP } from 'better-auth/plugins';
 import { redis } from './redis.js';
 import { db } from '../db/index.js';
@@ -60,12 +60,11 @@ export const auth = betterAuth({
             const params = new URLSearchParams({ email, code: otp });
             const magicLinkUrl = `${CLIENT_URL}/auth/verify?${params}`;
 
-            const { html } = await vueEmail.render('SignInEmail.vue', {
-               props: {
-                  otp,
-                  magicLinkUrl,
-                  logoUrl: `${CLIENT_URL}/email-logo.png`,
-               },
+            const html = await renderEmail('sign-in', {
+               otp,
+               magicLinkUrl,
+               logoUrl: `${CLIENT_URL}/email-logo.png`,
+               preview: `Your Artfolio sign-in code: ${otp}`,
             });
 
             await sendEmail({
@@ -105,11 +104,10 @@ export const auth = betterAuth({
                if (EMAILS_DISABLED) return;
 
                // Fire-and-forget: send welcome email
-               const { html } = await vueEmail.render('WelcomeEmail.vue', {
-                  props: {
-                     url: CLIENT_URL,
-                     logoUrl: `${CLIENT_URL}/email-logo.png`,
-                  },
+               const html = await renderEmail('welcome', {
+                  url: CLIENT_URL,
+                  logoUrl: `${CLIENT_URL}/email-logo.png`,
+                  preview: 'Your portfolio is ready. Start sharing your work.',
                });
 
                await sendEmail({

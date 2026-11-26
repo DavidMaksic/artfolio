@@ -3,7 +3,7 @@
    "type": "module",
    "private": true,
    "scripts": {
-      "dev": "tsx watch src/server.ts",
+      "dev": "node --watch --import tsx src/server.ts",
       "build": "tsup",
       "start": "node dist/server.js",
       "db:push": "drizzle-kit generate && drizzle-kit migrate",
@@ -17,10 +17,8 @@
    "dependencies": {
       "@artfolio/shared": "*",
       "@better-auth/drizzle-adapter": "^1.6.23",
+      "@maizzle/framework": "^6.4.1",
       "@trpc/server": "^11.18.0",
-      "@vue-email/compiler": "^0.8.14",
-      "@vue-email/components": "^0.0.21",
-      "@vue-email/render": "^0.0.9",
       "bcryptjs": "^3.0.3",
       "better-auth": "^1.6.24",
       "cloudinary": "^2.10.0",

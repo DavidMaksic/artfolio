@@ -17,6 +17,7 @@
    "dependencies": {
       "@artfolio/shared": "*",
       "@phosphor-icons/vue": "^2.2.1",
+      "@tanstack/vue-form": "^1.33.5",
       "@tanstack/vue-query": "^5.101.2",
       "@trpc/client": "^11.18.0",
       "@vueuse/core": "^14.4.0",
