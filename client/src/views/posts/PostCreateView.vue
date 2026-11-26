@@ -101,12 +101,7 @@ const gridClass = computed(() => {
 // A pending post (uploading, or failed and awaiting retry) locks the form
 const isSubmitting = computed(() => !!feedStore.pendingPost);
 
-const canSubmit = computed(
-  () => images.value.length > 0 && categoryId.value !== "" && !isSubmitting.value,
-);
-
 function handleSubmit() {
-  if (!canSubmit.value) return;
   const category = categories.value.find((c) => c.id === categoryId.value);
   if (!category) return;
 
@@ -286,7 +281,7 @@ function handleSubmit() {
             >
               Cancel
             </Button>
-            <Button type="submit" class="flex-1 shadow-none" :disabled="!canSubmit">
+            <Button type="submit" class="flex-1 shadow-none" :disabled="isSubmitting">
               <Icon v-if="isSubmitting" icon="ph:spinner" class="animate-spin mr-2" />
               {{ isSubmitting ? "Publishing..." : "Publish" }}
             </Button>

@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import EmailLayout from './components/EmailLayout.vue';
 
+// TODO: Tooltip arrow needs fixing
+// TODO: Tsc vs node watcher diff
+
 defineProps<{ url: string; logoUrl: string; preview: string }>();
 </script>
 
@@ -21,7 +24,7 @@ defineProps<{ url: string; logoUrl: string; preview: string }>();
 
       <a
          :href="url"
-         class="box-border block w-full rounded-[10px] bg-[#6f6277] px-[15px] pt-[12px] pb-[15px] text-center text-[17px] font-semibold text-white no-underline"
+         class="box-border block w-full rounded-[10px] bg-[#6f6277] px-[15px] pt-[12px] pb-[15px] text-center text-[20px] font-semibold text-white no-underline"
          style="background-image: linear-gradient(to right, #3e5a7a, #a06a74)"
       >
          Open your portfolio

@@ -7,15 +7,12 @@ defineProps<{ preview: string; logoUrl: string }>();
       <Head>
          <style>
             @import '@maizzle/tailwindcss';
-
-            @theme {
-               --breakpoint-xs: 480px;
-            }
+            @custom-variant xs (@media (max-width: 480px));
          </style>
       </Head>
 
       <Body
-         class="m-0 bg-[#f4f4f5] py-[60px] max-xs:bg-transparent max-xs:py-[6px]"
+         class="m-0 bg-[#f4f4f5] py-[60px] xs:bg-transparent xs:py-[6px]"
          style="
             font-family:
                -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -63,7 +60,7 @@ defineProps<{ preview: string; logoUrl: string }>();
                   >
                      <tr>
                         <td
-                           class="rounded-[16px] bg-white p-[40px] max-xs:px-[30px] max-xs:py-[40px]"
+                           class="rounded-[16px] bg-white p-[40px] xs:px-[30px] xs:py-[40px]"
                         >
                            <slot />
                         </td>
