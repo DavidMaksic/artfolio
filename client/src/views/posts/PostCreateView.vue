@@ -55,7 +55,17 @@ const isDirty = computed(
     tags.value.length > 0,
 );
 
-const { dialogOpen, confirmLeave } = useConfirmLeave({ isDirty });
+function resetForm() {
+  images.value = [];
+  description.value = "";
+  categoryId.value = "";
+  tags.value = [];
+}
+
+// A pending post (uploading, or failed and awaiting retry) locks the form
+const isSubmitting = computed(() => !!feedStore.pendingPost);
+
+const { dialogOpen, confirmLeave } = useConfirmLeave({ isDirty, isSubmitting });
 
 onMounted(async () => {
   categories.value = await trpc.tag.getCategories.query();
@@ -98,9 +108,6 @@ const gridClass = computed(() => {
   return "grid-many";
 });
 
-// A pending post (uploading, or failed and awaiting retry) locks the form
-const isSubmitting = computed(() => !!feedStore.pendingPost);
-
 function handleSubmit() {
   const category = categories.value.find((c) => c.id === categoryId.value);
   if (!category) return;
@@ -117,6 +124,7 @@ function handleSubmit() {
   );
 
   reset(); // revokes the preview URLs; the store holds the File objects
+  resetForm();
   router.push({ name: "home" });
 }
 </script>

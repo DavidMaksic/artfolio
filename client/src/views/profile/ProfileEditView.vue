@@ -117,6 +117,7 @@ const { mutate, isPending } = useMutation({
     await queryClient.invalidateQueries({ queryKey: ["posts"] });
     await queryClient.invalidateQueries({ queryKey: ["post"] });
     await queryClient.invalidateQueries({ queryKey: ["me"] });
+    initial.value = snapshot();
     router.push({ name: "profile", params: { username: username.value } });
   },
   onError: (err) => (error.value = extractTrpcError(err)),

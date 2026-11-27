@@ -123,6 +123,11 @@ export const useFeedStore = defineStore("feed", () => {
     if (pendingPost.value?.status === "error") pendingPost.value = null;
   }
 
+  function patchJustCreatedPost(id: string, patch: Partial<FeedItem>) {
+    if (justCreatedPost.value?.id !== id) return;
+    justCreatedPost.value = { ...justCreatedPost.value, ...patch };
+  }
+
   return {
     justCreatedPost,
     guestSeed,
@@ -133,5 +138,6 @@ export const useFeedStore = defineStore("feed", () => {
     startPosting,
     retryPosting,
     discardPosting,
+    patchJustCreatedPost,
   };
 });

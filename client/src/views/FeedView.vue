@@ -90,6 +90,7 @@ const {
   refetchOnWindowFocus: false,
   refetchOnReconnect: false,
 });
+
 // ── Interleaved feed ────────────────────────────────────────────
 
 const exploreItems = computed(() => exploreData.value?.pages.flatMap((p) => p.items) ?? []);

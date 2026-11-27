@@ -5,6 +5,7 @@ import { useRoute, useRouter } from "vue-router";
 import { usePostImageEdit } from "@/composables/usePostImageEdit";
 import { extractTrpcError } from "@/lib/trpc-error";
 import { useConfirmLeave } from "@/composables/useConfirmLeave";
+import { useFeedStore } from "@/stores/feed.store";
 import { motion } from "motion-v";
 import { Icon } from "@iconify/vue";
 import { trpc } from "@/lib/trpc";
@@ -31,6 +32,7 @@ import TagSuggestInput from "@/components/TagSuggestInput.vue";
 
 const route = useRoute();
 const router = useRouter();
+const feedStore = useFeedStore();
 const queryClient = useQueryClient();
 const postId = computed(() => route.params.id as string);
 
@@ -161,10 +163,39 @@ async function handleSubmit() {
       removedImageIds: removedImageIds.value,
     });
 
+    initial.value = snapshot();
+
+    const category = categories.value.find((c) => c.id === categoryId.value);
+    const cover = finalImages[0];
+
+    feedStore.patchJustCreatedPost(postId.value, {
+      description: description.value.trim() || null,
+      categoryId: categoryId.value,
+      ...(category && { category }),
+      tags: tags.value.map((name) => ({
+        id: name,
+        name,
+        slug: name.toLowerCase().replace(/\s+/g, "-"),
+      })),
+      imageCount: finalImages.length,
+      ...(cover && {
+        coverImage: {
+          id: crypto.randomUUID(),
+          imageUrl: cover.imageUrl,
+          publicId: cover.publicId,
+          order: 0,
+          width: cover.width,
+          height: cover.height,
+          createdAt: new Date(),
+        },
+      }),
+    });
+
     const me = await trpc.profile.getMe.query();
     queryClient.invalidateQueries({ queryKey: ["post", postId.value] });
     queryClient.invalidateQueries({ queryKey: ["posts", me.username] });
     queryClient.invalidateQueries({ queryKey: ["feed"] });
+
     router.back();
   } catch (e) {
     submitError.value = extractTrpcError(e);

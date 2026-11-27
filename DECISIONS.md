@@ -392,3 +392,4 @@ Purpose of this file is to track progress and decisions of each sprint.
 
 - Refactor client view files that are too big
 - Abstract skeletons into separate files
+- Move onSubmit logic to useMutation in post edit

@@ -3,10 +3,10 @@ import { ref, computed, type Ref } from "vue";
 
 interface useConfirmLeaveOptions {
   isDirty: Ref<boolean>;
-  isSubmitting?: Ref<boolean>;
+  isSubmitting: Ref<boolean>;
 }
 
-export function useConfirmLeave({ isDirty, isSubmitting = ref(false) }: useConfirmLeaveOptions) {
+export function useConfirmLeave({ isDirty, isSubmitting }: useConfirmLeaveOptions) {
   const router = useRouter();
 
   const dialogOpen = ref(false);
