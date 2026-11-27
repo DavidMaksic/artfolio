@@ -91,12 +91,11 @@ export const auth = betterAuth({
       user: {
          create: {
             after: async (user) => {
-               const username = `user_${user.id.slice(0, 8)}`;
-
+               // Fire-and-forget: create an empty profile row
                await db.insert(schema.profile).values({
                   id: generateId(),
                   userId: user.id,
-                  username,
+                  username: `user_${user.id.slice(0, 8)}`,
                   availableForCommissions: false,
                   createdAt: new Date(),
                   updatedAt: new Date(),
@@ -105,7 +104,7 @@ export const auth = betterAuth({
                if (EMAILS_DISABLED) return;
 
                const html = await renderEmail('welcome', {
-                  url: `${CLIENT_URL}/${username}`,
+                  url: CLIENT_URL,
                   logoUrl: `${CLIENT_URL}/email-logo.png`,
                   preview: 'Your portfolio is ready. Start sharing your work.',
                });

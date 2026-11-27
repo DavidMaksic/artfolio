@@ -13,7 +13,7 @@ defineProps<{ url: string; logoUrl: string; preview: string }>();
       </h1>
 
       <p
-         class="m-0 mb-[28px] text-center text-[15px] leading-[24px] text-[#52525b] xs:text-[12px] xs:leading-[20px]"
+         class="m-0 mb-[28px] text-center text-[15px] leading-[24px] text-[#52525b] xs:text-[12px] xs:leading-[18px]"
       >
          Your account is verified. Upload your first piece and start sharing
          your work with the world.
@@ -21,7 +21,7 @@ defineProps<{ url: string; logoUrl: string; preview: string }>();
 
       <a
          :href="url"
-         class="box-border block w-full rounded-[10px] bg-[#6f6277] px-[15px] pt-[12px] pb-[15px] text-center text-[20px] xs:text-[18px] font-semibold text-white no-underline"
+         class="box-border block w-full rounded-[10px] bg-[#6f6277] px-[15px] pt-[12px] pb-[15px] text-center text-[20px] xs:text-[16px] font-semibold text-white no-underline"
          style="background-image: linear-gradient(to right, #3e5a7a, #a06a74)"
       >
          Open your portfolio
