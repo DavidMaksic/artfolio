@@ -32,7 +32,7 @@ defineProps<{
       </a>
 
       <div
-         class="my-[16px] rounded-[12px] bg-[#f4f4f5] p-[10px] xs:p-[12px] text-center"
+         class="my-[16px] rounded-[12px] bg-[#f4f4f5] p-[10px] xs:p-[14px] text-center"
       >
          <p
             class="m-0 text-[28px] font-bold tracking-[12px] text-[#404040] xs:text-[22px] xs:tracking-[10px]"
