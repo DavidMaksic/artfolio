@@ -44,7 +44,7 @@ defineProps<{ preview: string; logoUrl: string }>();
                               alt="Artfolio"
                               width="95"
                               height="26"
-                              class="mx-auto block h-[26px] w-[95px]"
+                              class="mx-auto block h-auto w-[95px]"
                            />
                         </td>
                      </tr>
@@ -60,7 +60,7 @@ defineProps<{ preview: string; logoUrl: string }>();
                   >
                      <tr>
                         <td
-                           class="rounded-[16px] bg-white p-[40px] xs:px-[30px] xs:py-[40px]"
+                           class="rounded-[16px] bg-white p-[40px] xs:px-[30px] xs:py-[50px]"
                         >
                            <slot />
                         </td>
