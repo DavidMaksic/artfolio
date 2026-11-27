@@ -18,7 +18,7 @@ defineProps<{
       </h1>
 
       <p
-         class="m-0 mb-[28px] text-center text-[15px] leading-[24px] text-[#52525b] xs:text-[12px] xs:leading-[20px]"
+         class="m-0 mb-[28px] text-center text-[15px] leading-[24px] text-[#52525b] xs:text-[12px] xs:leading-[18px]"
       >
          Click the button to sign in instantly, or enter the code below.
       </p>
@@ -31,7 +31,9 @@ defineProps<{
          Sign in
       </a>
 
-      <div class="my-[16px] rounded-[12px] bg-[#f4f4f5] p-[10px] text-center">
+      <div
+         class="my-[16px] rounded-[12px] bg-[#f4f4f5] p-[10px] xs:p-[12px] text-center"
+      >
          <p
             class="m-0 text-[28px] font-bold tracking-[12px] text-[#404040] xs:text-[22px] xs:tracking-[10px]"
             style="font-family: ui-monospace, Menlo, monospace"
