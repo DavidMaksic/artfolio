@@ -13,7 +13,7 @@ defineProps<{ url: string; logoUrl: string; preview: string }>();
       </h1>
 
       <p
-         class="m-0 mb-[28px] text-center text-[15px] leading-[24px] text-[#52525b] xs:text-[14px] xs:leading-[20px]"
+         class="m-0 mb-[28px] text-center text-[15px] leading-[24px] text-[#52525b] xs:text-[12px] xs:leading-[20px]"
       >
          Your account is verified. Upload your first piece and start sharing
          your work with the world.
@@ -28,7 +28,7 @@ defineProps<{ url: string; logoUrl: string; preview: string }>();
       </a>
 
       <p
-         class="m-0 mt-[20px] text-center text-[13px] text-[#a1a1aa] xs:text-[10px] xs:leading-[14px]"
+         class="m-0 mt-[20px] text-center text-[13px] text-[#a1a1aa] xs:text-[10px] xs:leading-[16px]"
       >
          Questions? Just reply to this email and we'll help out.
       </p>
