@@ -44,7 +44,7 @@ defineProps<{ preview: string; logoUrl: string }>();
                               alt="Artfolio"
                               width="95"
                               height="26"
-                              class="mx-auto block h-auto w-[95px]"
+                              class="mx-auto block h-auto w-[110px]"
                            />
                         </td>
                      </tr>

@@ -18,7 +18,7 @@ defineProps<{
       </h1>
 
       <p
-         class="m-0 mb-[28px] text-center text-[15px] leading-[24px] text-[#52525b] xs:text-[14px] xs:leading-[20px]"
+         class="m-0 mb-[28px] text-center text-[15px] leading-[24px] text-[#52525b] xs:text-[14px] xs:leading-[16px]"
       >
          Click the button to sign in instantly, or enter the code below.
       </p>
@@ -31,16 +31,18 @@ defineProps<{
          Sign in
       </a>
 
-      <div class="my-[20px] rounded-[12px] bg-[#f4f4f5] p-[16px] text-center">
+      <div class="my-[16px] rounded-[12px] bg-[#f4f4f5] p-[16px] text-center">
          <p
-            class="m-0 text-[28px] font-bold tracking-[10px] text-[#404040] xs:text-[26px] xs:tracking-[8px]"
+            class="m-0 text-[28px] font-bold tracking-[12px] text-[#404040] xs:text-[22px] xs:tracking-[8px]"
             style="font-family: ui-monospace, Menlo, monospace"
          >
             {{ otp }}
          </p>
       </div>
 
-      <p class="m-0 text-center text-[13px] text-[#a1a1aa] xs:leading-[20px]">
+      <p
+         class="m-0 text-center text-[13px] text-[#a1a1aa] xs:text-[10px] xs:leading-[16px]"
+      >
          This code expires in 10 minutes. If you didn't request it, you can
          safely ignore this email.
       </p>
