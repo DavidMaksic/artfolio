@@ -110,7 +110,7 @@ watch(
             />
             <div
               v-else
-              class="size-9 rounded-full bg-white flex items-center justify-center border"
+              class="size-9 rounded-full bg-secondary flex items-center justify-center border"
             >
               <Icon icon="ph:user" class="text-muted-foreground" />
             </div>
@@ -139,7 +139,7 @@ watch(
           <!-- Only show follow button on suggested posts -->
           <Button
             v-if="suggested"
-            class="h-7 px-4 rounded-lg transition-colors from-blue-accent-500 to-red-accent-300 shadow-none"
+            class="h-7 px-4 rounded-lg transition-colors from-blue-accent-500 to-red-accent-300 dark:from-blue-accent-600 dark:to-red-accent-400 dark:hover:from-blue-accent-600/90 dark:hover:to-red-accent-400/90 shadow-none"
             data-testid="follow-button"
             :data-following="following"
             @click="toggleFollow"
@@ -153,13 +153,13 @@ watch(
     </div>
 
     <div
-      class="border border-neutral-200 sm:border-x-0 sm:border-b-0 rounded-2xl sm:rounded-none sm:shadow-card overflow-hidden transition-shadow duration-300 bg-white"
+      class="bg-secondary border sm:border-x-0 sm:border-b-0 rounded-2xl sm:rounded-none sm:shadow-card sm:dark:shadow-none overflow-hidden transition-shadow duration-300"
     >
-      <div class="relative group" @click="$emit('open', post.id)">
+      <div class="relative group rounded-2xl sm:rounded-none" @click="$emit('open', post.id)">
         <!-- Placeholder holds space while image fetches -->
         <div
           v-if="!imageLoaded"
-          class="w-full bg-neutral-200 animate-pulse rounded-2xl sm:rounded-none"
+          class="w-full bg-neutral-200 dark:bg-neutral-700 animate-pulse rounded-2xl sm:rounded-none"
           :style="{ aspectRatio: `${post.coverImage.width} / ${post.coverImage.height}` }"
         />
 
@@ -178,7 +178,7 @@ watch(
           <Icon icon="famicons:copy-outline" class="text-white drop-shadow text-lg" />
         </div>
         <div
-          class="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-3"
+          class="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-3 rounded-[0.95rem] sm:rounded-none"
           style="
             background: radial-gradient(
               ellipse at top right,
@@ -189,7 +189,9 @@ watch(
         />
       </div>
 
-      <div class="flex items-center justify-start gap-1.5 p-1.5 text-neutral-700 sm:px-3.5">
+      <div
+        class="flex items-center justify-start gap-1.5 p-1.5 text-foreground/80 dark:text-muted-foreground sm:px-3.5"
+      >
         <div class="flex-1 flex items-center">
           <Button
             variant="ghost"
@@ -240,7 +242,7 @@ watch(
 
         <Badge
           variant="secondary"
-          class="py-1 px-3 mr-1 text-[0.85rem] text-neutral-600 border-neutral-200 cursor-default hover:border-neutral-400/80 transition-[border-color]"
+          class="py-1 px-3 mr-1 bg-background dark:bg-background/80 text-[0.85rem] text-neutral-600 dark:text-neutral-400/80 border-neutral-200 dark:border-neutral-700/50 cursor-default hover:border-neutral-400/70 dark:hover:border-neutral-700 transition-[border-color]"
           @click="router.push({ name: 'explore', query: { category: post.category.slug } })"
         >
           {{ post.category.name }}
@@ -249,16 +251,14 @@ watch(
 
       <div
         v-if="post.description"
-        class="flex items-center gap-2 py-3.5 px-5.5 sm:px-3.5 border-t border-t-neutral-200/80 text-[0.9rem] -ml-px"
+        class="space-x-1 py-3.5 px-5.5 sm:px-3.5 border-t text-[0.9rem] -ml-px"
       >
-        <div>
-          <span
-            class="font-semibold cursor-default"
-            @click="router.push({ name: 'profile', params: { username: post.profile.username } })"
-            >{{ post.profile.displayName }}:</span
-          >
-          {{ post.description }}
-        </div>
+        <span
+          class="font-semibold cursor-default hover:opacity-70 dark:hover:opacity-85 transition-opacity"
+          @click="router.push({ name: 'profile', params: { username: post.profile.username } })"
+          >{{ post.profile.displayName }}:</span
+        >
+        <span className="text-foreground/70">{{ post.description }}</span>
       </div>
     </div>
   </div>

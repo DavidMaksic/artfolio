@@ -20,7 +20,7 @@ const showChrome = computed(() => routerReady.value && !isAuthPage.value);
 </script>
 
 <template>
-  <div class="min-h-screen flex flex-col bg-neutral-100">
+  <div class="min-h-screen flex flex-col bg-background transition-colors">
     <AppHeader v-if="showChrome" />
     <main class="flex-1">
       <PageAnimation />

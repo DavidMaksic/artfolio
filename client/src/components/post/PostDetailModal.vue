@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { AnimatePresence, motion } from "motion-v";
 import { useQuery } from "@tanstack/vue-query";
+import { useRoute } from "vue-router";
 import { computed } from "vue";
 import { trpc } from "@/lib/trpc";
 
+import PostControls from "@/components/post/PostControls.vue";
 import PostSidebar from "@/components/post/PostSidebar.vue";
 import PostImages from "@/components/post/PostImages.vue";
-import PostControls from "@/components/post/PostControls.vue";
 
 const props = defineProps<{
   postId: string | null;
@@ -20,6 +21,7 @@ const emit = defineEmits<{
   navigate: [postId: string];
 }>();
 
+const route = useRoute();
 const commentBody = defineModel<string>("commentBody", { default: "" });
 
 const { data: post, isPending } = useQuery({
@@ -36,8 +38,8 @@ const { data: post, isPending } = useQuery({
       <motion.div
         v-if="postId"
         key="post-detail-modal"
-        class="fixed inset-0 z-50 grid grid-cols-[3.76fr_1fr] 2xl:grid-cols-[3fr_1fr] xl:grid-cols-[2fr_1fr] md:block backdrop-blur-2xl bg-neutral-100/40 sm:bg-neutral-200/60"
-        data-testid="post-modal"
+        class="group fixed inset-0 z-50 grid grid-cols-[3.76fr_1fr] 2xl:grid-cols-[3fr_1fr] xl:grid-cols-[2fr_1fr] md:block backdrop-blur-3xl bg-neutral-100/40 dark:bg-transparent dark:backdrop-brightness-90 md:dark:backdrop-brightness-25 dark:backdrop-saturate-50 data-backdrop:dark:backdrop-brightness-20"
+        :data-backdrop="route.meta.darkBackdrop"
         :initial="{ opacity: 0 }"
         :animate="{ opacity: 1 }"
         :exit="{ opacity: 0 }"

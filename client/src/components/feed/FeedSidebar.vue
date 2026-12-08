@@ -65,7 +65,7 @@ const canLoadMore = computed(() => (hasNextPage.value && totalLoaded.value < 10)
 
     <div
       v-if="auth.isAuthenticated && me"
-      class="bg-white rounded-2xl border border-neutral-200 p-4 flex items-center gap-3 cursor-default hover:bg-neutral-50 transition-colors"
+      class="bg-secondary rounded-2xl border p-4 flex items-center gap-3 cursor-default hover:bg-secondary/50 dark:hover:bg-neutral-700/50 transition-colors"
       @click="router.push({ name: 'profile', params: { username: me.username } })"
     >
       <img
@@ -75,7 +75,7 @@ const canLoadMore = computed(() => (hasNextPage.value && totalLoaded.value < 10)
       />
       <div
         v-else
-        class="size-12 rounded-full bg-white border flex items-center justify-center shrink-0"
+        class="size-12 rounded-full bg-secondary dark:bg-neutral-900/70 border flex items-center justify-center shrink-0"
       >
         <Icon icon="ph:user" class="text-muted-foreground text-[1.35rem]" />
       </div>
@@ -89,17 +89,15 @@ const canLoadMore = computed(() => (hasNextPage.value && totalLoaded.value < 10)
     </div>
 
     <!-- Latest discussions -->
-    <div class="bg-white rounded-2xl border border-neutral-200 overflow-hidden flex flex-col">
-      <div class="px-4 py-3 border-b border-neutral-100 shrink-0">
+    <div class="bg-secondary rounded-2xl border overflow-hidden flex flex-col">
+      <div class="px-4 py-3 border-b border-b-neutral-200/70 dark:border-b-border shrink-0">
         <p class="font-semibold text-sm">Latest Discussions</p>
       </div>
 
-      <div
-        class="min-h-96 max-h-[60vh] overflow-y-auto textarea-scrollbar divide-y divide-neutral-100"
-      >
+      <div class="min-h-96 max-h-[60vh] overflow-y-auto textarea-scrollbar divide-y divide-subtle">
         <!-- Loading -->
         <template v-if="isPending">
-          <div class="divide-y divide-neutral-100">
+          <div class="divide-y divide-subtle">
             <div v-for="n in 5" :key="n" class="flex items-center gap-2.5 py-3 px-3">
               <Skeleton class="size-10 rounded-full shrink-0 self-start" />
               <div class="w-full flex flex-col gap-2 py-1">
@@ -115,7 +113,7 @@ const canLoadMore = computed(() => (hasNextPage.value && totalLoaded.value < 10)
         <div
           v-for="item in discussions"
           :key="item.id"
-          class="flex items-center gap-3 py-3 px-3 hover:bg-neutral-50 transition-colors cursor-default"
+          class="flex items-center gap-3 py-3 px-3 hover:bg-secondary/50 dark:hover:bg-neutral-700/20 transition-colors cursor-default"
           @click="emit('openPost', item.postId, item.id)"
         >
           <!-- Comment content -->
@@ -133,8 +131,8 @@ const canLoadMore = computed(() => (hasNextPage.value && totalLoaded.value < 10)
                 <Icon icon="ph:user" class="text-muted-foreground text-lg" />
               </div>
               <div class="flex items-center gap-1">
-                <p class="text-[0.85rem] text-neutral-600 line-clamp-3">
-                  <span class="font-medium text-neutral-800 truncate">
+                <p class="text-[0.85rem] text-foreground/70 line-clamp-3">
+                  <span class="font-medium text-foreground truncate">
                     {{ item.profile.displayName ?? item.profile.username }}: </span
                   >{{ item.body }}
                 </p>
@@ -161,11 +159,14 @@ const canLoadMore = computed(() => (hasNextPage.value && totalLoaded.value < 10)
       </div>
 
       <!-- View more -->
-      <div v-if="canLoadMore" class="p-2 border-t border-neutral-100 shrink-0">
+      <div
+        v-if="canLoadMore"
+        class="p-2 border-t border-t-neutral-200/70 dark:border-t-border shrink-0"
+      >
         <Button
           variant="ghost"
           size="sm"
-          class="w-full text-xs text-muted-foreground hover:text-foreground"
+          class="w-full text-xs text-muted-foreground hover:text-foreground dark:hover:bg-neutral-700/40"
           :disabled="isFetchingNextPage"
           @click="fetchNextPage()"
         >

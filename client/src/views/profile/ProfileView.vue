@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { computed, watch, watchEffect } from "vue";
+import { useMediaQuery, useTitle } from "@vueuse/core";
+import { cn, relativeLuminance } from "@/lib/utils";
 import { useRoute, useRouter } from "vue-router";
 import { useProfilePalette } from "@/composables/useProfilePalette";
 import { useAuthStore } from "@/stores/auth.store";
 import { useQuery } from "@tanstack/vue-query";
-import { useTitle } from "@vueuse/core";
+import { useTheme } from "@/composables/useTheme";
 import { Icon } from "@iconify/vue";
 import { trpc } from "@/lib/trpc";
-import { cn } from "@/lib/utils";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
@@ -47,18 +48,36 @@ const isOwner = computed(() => auth.user?.id === profile.value?.userId);
 
 // Palette theming
 const { accentHsl, extractPalette } = useProfilePalette();
+const { theme } = useTheme();
+
+const isDark = computed(() => theme.value === "dark");
+const isPhone = useMediaQuery("(max-width: 768px)");
 
 watchEffect(() => {
   extractPalette(profile.value?.profileImageUrl);
 });
 
+function lightnessForLuminance(h: number, s: number, target: number) {
+  let lo = 0,
+    hi = 100;
+  for (let i = 0; i < 12; i++) {
+    const mid = (lo + hi) / 2;
+    if (relativeLuminance(h, s, mid) < target) lo = mid;
+    else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+
 const cssVars = computed(() => {
-  const [h, s, l] = accentHsl.value ?? [0, 0, 50];
+  const [h, s0] = accentHsl.value ?? [0, 0, 50];
+  const s = s0 < 10 ? s0 : Math.min(Math.max(s0, 45), 85);
+  const l = lightnessForLuminance(h, s, isDark.value ? 0.3 : 0.2);
+
   return {
     "--pa-h": String(h),
     "--pa-s": `${s}%`,
-    "--pa-l": `${Math.max(l - 10, 40)}%`,
-    "--pa-ring-l": `${Math.min(l + 45, 82)}%`,
+    "--pa-l": `${l}%`,
+    "--pa-ring-l": `${Math.min(l + 25, isDark.value ? 65 : 82)}%`,
   };
 });
 
@@ -67,10 +86,10 @@ const paBase = computed(() => "var(--pa-h) var(--pa-s) var(--pa-l)");
 </script>
 
 <template>
-  <div class="min-h-screen bg-neutral-100" :style="cssVars">
+  <div class="min-h-screen bg-background transition-colors" :style="cssVars">
     <!-- Loading or Profile -->
     <template v-if="isPending || profile">
-      <div class="relative md:pt-5 sm:pt-0 flex md:flex-col min-h-screen transition duration-700">
+      <div class="relative md:pt-5 sm:pt-0 flex md:flex-col min-h-screen transition">
         <!-- Background accent (only when profile is ready) -->
         <div
           v-if="profile"
@@ -78,17 +97,16 @@ const paBase = computed(() => "var(--pa-h) var(--pa-s) var(--pa-l)");
           :class="
             cn(
               '[--bg-size:200%_200%] [--bg-pos:-80%_60%]',
-              'md:[--bg-size:220%_220%] md:[--bg-pos:-80%_20%]',
-              'sm:[--bg-size:200%_200%] sm:[--bg-pos:-80%_10%]',
+              'md:[--bg-size:200%_200%] md:[--bg-pos:0%_-60%]',
             )
           "
-          :style="`background: radial-gradient(ellipse var(--bg-size) at var(--bg-pos), hsl(${paBase} / 0.6) 0%, transparent 65%)`"
+          :style="`background: radial-gradient(ellipse var(--bg-size) at var(--bg-pos), hsl(${paBase} / ${isPhone && isDark ? '0.3' : isDark ? '0.6' : isPhone ? '0.6' : '1'}) 0%, transparent 65%)`"
         />
 
         <!-- Sidebar -->
         <Skeleton
           v-if="isPending"
-          class="w-76 lg:w-62 shrink-0 h-[calc(100vh-7.2rem)] mt-5 md:mt-2 ml-5 sticky top-10 rounded-2xl md:relative md:top-auto md:w-[60%] sm:w-3/4 xs:w-[94%] md:h-77 md:mb-2 md:mx-auto"
+          class="w-76 lg:w-62 shrink-0 h-[calc(100vh-7.2rem)] mt-5 md:mt-2 sm:mt-4.5 ml-5 sticky top-10 rounded-2xl md:relative md:top-auto md:w-[60%] sm:w-3/4 xs:w-[94%] md:h-77 md:mb-2 md:mx-auto"
         />
 
         <ProfileSidebar

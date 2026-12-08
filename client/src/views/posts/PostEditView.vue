@@ -207,9 +207,9 @@ async function handleSubmit() {
 
 <template>
   <div
-    class="min-h-screen pt-4 sm:pt-0 pb-20 flex flex-col bg-neutral-100 gap-4 sm:gap-2 px-8 xs:px-5 max-w-xl mx-auto"
+    class="min-h-screen pt-4 sm:pt-2.5 pb-20 flex flex-col bg-background gap-4 sm:gap-2 px-8 xs:px-3 max-w-xl mx-auto transition-colors"
   >
-    <div class="flex items-center gap-2">
+    <div class="flex items-center gap-2 sm:hidden">
       <Button variant="ghost" size="icon" @click="router.back()">
         <Icon icon="ph:arrow-left" class="size-5 mt-0.5" />
       </Button>
@@ -217,18 +217,18 @@ async function handleSubmit() {
     </div>
 
     <template v-if="isPending">
-      <Card>
-        <CardContent class="space-y-5">
+      <Card class="mt-2 xs:py-5">
+        <CardContent class="space-y-5 xs:px-5">
           <!-- Images -->
           <div class="space-y-2">
             <Skeleton class="h-3.5 w-14" />
-            <Skeleton class="h-68 w-full rounded-lg" />
+            <Skeleton class="h-68 xs:h-44 w-full rounded-lg" />
           </div>
 
           <!-- Description -->
           <div class="space-y-1.5">
             <Skeleton class="h-3.5 w-24" />
-            <Skeleton class="h-24 w-full rounded-md" />
+            <Skeleton class="h-24 xs:h-16 w-full rounded-md" />
             <Skeleton class="h-3 w-16 ml-auto" />
           </div>
 
@@ -267,8 +267,8 @@ async function handleSubmit() {
       :exit="{ opacity: 0 }"
       :transition="{ type: 'tween', duration: 0.1, ease: 'easeOut' }"
     >
-      <Card>
-        <CardContent>
+      <Card class="mt-2 xs:py-5">
+        <CardContent class="xs:px-5">
           <form class="space-y-5" @submit.prevent="handleSubmit">
             <!-- Image Upload -->
             <div class="space-y-2">
@@ -320,10 +320,10 @@ async function handleSubmit() {
               <!-- Drop zone -->
               <div
                 :class="[
-                  'border-2 border-dashed rounded-lg text-center transition',
+                  'border-2 border-dashed rounded-lg text-center transition duration-200',
                   busy
                     ? 'opacity-50 cursor-not-allowed'
-                    : 'cursor-default hover:border-neutral-400/60 hover:bg-neutral-100',
+                    : 'cursor-default dark:border-neutral-700/80 hover:border-neutral-400/60 dark:hover:border-neutral-600/60 hover:bg-neutral-100 dark:hover:bg-input/30',
                   images.length > 0 ? 'py-3' : 'py-24 sm:py-14',
                 ]"
                 @drop="!busy && handleDrop($event)"
@@ -432,11 +432,7 @@ async function handleSubmit() {
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Keep editing</AlertDialogCancel>
-          <AlertDialogAction
-            variant="destructive"
-            class="from-red-700/70 to-red-700/70 hover:from-red-700/80 hover:to-red-700/80"
-            @click="confirmLeave"
-          >
+          <AlertDialogAction variant="destructive" @click="confirmLeave">
             Discard changes
           </AlertDialogAction>
         </AlertDialogFooter>
@@ -479,7 +475,7 @@ async function handleSubmit() {
   position: relative;
   overflow: hidden;
   cursor: grab;
-  border: 1px solid var(--color-neutral-200);
+  border: 1px solid var(--color-border);
   border-radius: 12px;
   max-height: 40rem;
 

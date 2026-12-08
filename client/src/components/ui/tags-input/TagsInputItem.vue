@@ -18,7 +18,7 @@ const forwardedProps = useForwardProps(delegatedProps);
     v-bind="forwardedProps"
     :class="
       cn(
-        'flex h-7 px-1 items-center rounded-full bg-neutral-200/60 data-[state=active]:ring-ring data-[state=active]:ring-2 data-[state=active]:ring-offset-2 ring-offset-background',
+        'flex h-7 px-1 items-center rounded-full bg-neutral-200/60 dark:bg-neutral-300/20 dark:text-neutral-100 data-[state=active]:ring-ring data-[state=active]:ring-2 data-[state=active]:ring-offset-2 ring-offset-background',
         props.class,
       )
     "

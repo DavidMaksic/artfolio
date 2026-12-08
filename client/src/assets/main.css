@@ -41,6 +41,7 @@
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
+  --color-subtle: var(--subtle);
   --color-destructive: var(--destructive);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
@@ -93,22 +94,24 @@
 
 :root {
   --radius: 0.625rem;
-  --background: oklch(1 0 0);
+  --background: var(--color-neutral-100);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
+  --outline: #fff;
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
   --primary: oklch(0.205 0 0);
   --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
+  --secondary: #fff;
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.97 0 0);
   --muted-foreground: oklch(0.556 0 0);
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
+  --border: var(--color-neutral-200);
+  --subtle: var(--color-neutral-100);
   --input: oklch(0.922 0 0);
   --ring: oklch(0.708 0 0);
   --chart-1: oklch(0.646 0.222 41.116);
@@ -151,22 +154,24 @@
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
+  --background: var(--color-neutral-900);
   --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
+  --card: var(--color-neutral-800);
   --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
+  --outline: var(--color-neutral-800);
+  --popover: var(--color-neutral-700);
   --popover-foreground: oklch(0.985 0 0);
   --primary: oklch(0.922 0 0);
   --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
+  --secondary: var(--color-neutral-800);
   --secondary-foreground: oklch(0.985 0 0);
   --muted: oklch(0.269 0 0);
   --muted-foreground: oklch(0.708 0 0);
   --accent: oklch(0.269 0 0);
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
+  --border: --alpha(var(--color-neutral-700) / 40%);
+  --subtle: --alpha(var(--color-neutral-700) / 25%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.556 0 0);
   --chart-1: oklch(0.488 0.243 264.376);
@@ -197,15 +202,6 @@
 
   body {
     @apply bg-background text-foreground font-sans;
-
-    ::selection {
-      @apply bg-neutral-700 text-white;
-    }
-
-    /* Firefox support */
-    ::-moz-selection {
-      @apply bg-neutral-600 text-white;
-    }
   }
 }
 
@@ -216,6 +212,8 @@
   }
 
   .scrollbar {
+    --scrollbar-thumb: var(--color-neutral-300);
+
     scrollbar-width: auto;
     scrollbar-color: auto;
 
@@ -225,18 +223,23 @@
     }
 
     &::-webkit-scrollbar-thumb {
-      background-color: var(--color-neutral-300);
+      background-color: var(--scrollbar-thumb);
       border-radius: 15px;
     }
 
-    /* Firefox has no ::-webkit-scrollbar, so use the standard properties there */
     @supports not selector(::-webkit-scrollbar) {
       scrollbar-width: thin;
-      scrollbar-color: var(--color-neutral-300) transparent;
+      scrollbar-color: var(--scrollbar-thumb) transparent;
     }
+  }
+
+  .dark .scrollbar {
+    --scrollbar-thumb: var(--color-neutral-700);
   }
 
   .textarea-scrollbar {
+    --scrollbar-thumb: var(--color-neutral-200);
+
     scrollbar-width: auto;
     scrollbar-color: auto;
 
@@ -246,22 +249,17 @@
     }
 
     &::-webkit-scrollbar-thumb {
-      background-color: var(--color-neutral-200);
+      background-color: var(--scrollbar-thumb);
       border-radius: 15px;
     }
 
     @supports not selector(::-webkit-scrollbar) {
       scrollbar-width: thin;
-      scrollbar-color: var(--color-neutral-200) transparent;
+      scrollbar-color: var(--scrollbar-thumb) transparent;
     }
   }
-}
 
-@layer base {
-  * {
-    @apply border-border outline-ring/50;
-  }
-  body {
-    @apply bg-background text-foreground;
+  .dark .textarea-scrollbar {
+    --scrollbar-thumb: var(--color-neutral-700);
   }
 }

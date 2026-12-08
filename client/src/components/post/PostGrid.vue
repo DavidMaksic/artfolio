@@ -213,7 +213,7 @@ function skeletonTransition(index: number) {
           <motion.div
             v-for="col in columnsPerRow"
             :key="col"
-            class="min-w-0 bg-neutral-300 rounded-xl sm:rounded-[8px] sm:first:rounded-tl-none sm:first:rounded-bl-none sm:last:rounded-tr-none sm:last:rounded-br-none"
+            class="min-w-0 bg-neutral-300 dark:bg-neutral-800/80 rounded-xl sm:rounded-[8px] sm:first:rounded-tl-none sm:first:rounded-bl-none sm:last:rounded-tr-none sm:last:rounded-br-none"
             :style="{
               height: `${TARGET_ROW_HEIGHT || 200}px`,
               flexGrow: getSkeletonGrow(rowIndex, col - 1),
@@ -236,7 +236,7 @@ function skeletonTransition(index: number) {
             v-for="({ post, width }, itemIndex) in row.items"
             :key="post.id"
             :data-post-id="post.id"
-            class="relative overflow-hidden rounded-xl border border-neutral-300/80 sm:border-neutral-300/70 group select-none sm:rounded-lg"
+            class="relative overflow-hidden rounded-xl border group select-none sm:rounded-lg"
             :class="{
               'sm:rounded-tl-none sm:rounded-bl-none sm:border-l-0': itemIndex === 0,
               'sm:rounded-tr-none sm:rounded-br-none sm:border-r-0':
@@ -248,7 +248,7 @@ function skeletonTransition(index: number) {
             <!-- Placeholder holds space while image fetches -->
             <div
               v-if="!imageLoaded[post.id]"
-              class="absolute inset-0 w-full h-full bg-neutral-200 animate-pulse"
+              class="absolute inset-0 w-full h-full bg-neutral-200 dark:bg-neutral-800/80 animate-pulse"
             />
 
             <motion.img

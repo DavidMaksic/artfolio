@@ -55,7 +55,7 @@ function onSelect(val: unknown) {
       </ComboboxTrigger>
     </ComboboxAnchor>
 
-    <ComboboxList class="rounded-lg w-(--reka-popper-anchor-width)">
+    <ComboboxList class="rounded-lg w-(--reka-popper-anchor-width) dark:bg-popover">
       <ComboboxInput class="text-[0.92rem]" placeholder="Search category..." />
       <ComboboxEmpty class="text-[0.92rem]">No category found</ComboboxEmpty>
       <ComboboxGroup>

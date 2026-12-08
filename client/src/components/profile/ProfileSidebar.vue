@@ -53,7 +53,7 @@ const { following, toggleFollow, isFollowPending } = useFollow(
 
 <template>
   <aside
-    class="w-76 lg:w-62 bg-white/80 shrink-0 h-[calc(100vh-7.2rem)] mt-5 md:mt-2 ml-5 lg:px-6 flex flex-col items-center sticky top-10 text-center gap-4 justify-center rounded-2xl transition duration-700 md:relative md:top-auto md:w-[60%] sm:w-3/4 xs:w-[94%] md:h-auto md:mx-auto md:rounded-2xl md:px-6 md:py-5 md:grid md:grid-cols-[auto_1fr] md:justify-start md:justify-items-start md:items-center md:text-left md:gap-x-8 sm:gap-x-6 md:gap-y-3 md:mb-2"
+    class="w-76 lg:w-62 bg-white/80 dark:bg-neutral-600/40 shrink-0 h-[calc(100vh-7.2rem)] mt-5 md:mt-2 sm:mt-4.5 ml-5 lg:px-6 flex flex-col items-center sticky top-10 text-center gap-4 justify-center rounded-2xl transition-colors md:relative md:top-auto md:w-[60%] sm:w-3/4 xs:w-[94%] md:h-auto md:mx-auto md:rounded-2xl md:px-6 md:py-5 md:grid md:grid-cols-[auto_1fr] md:justify-start md:justify-items-start md:items-center md:text-left md:gap-x-8 sm:gap-x-6 md:gap-y-3 md:mb-2"
     :class="cn(!isOwner ? 'px-8' : 'px-6')"
   >
     <!-- Profile image (spans name + stats rows on mobile) -->
@@ -61,12 +61,12 @@ const { following, toggleFollow, isFollowPending } = useFollow(
       v-if="profile.profileImageUrl"
       :src="profile.profileImageUrl"
       :alt="profile.displayName ?? profile.username"
-      class="size-32 lg:size-30 md:size-22 md:row-span-2 rounded-full object-cover ring-2 transition-shadow duration-700"
-      :style="{ boxShadow: `0 0 0 3px hsl(var(--pa-h) var(--pa-s) var(--pa-ring-l))` }"
+      class="size-32 lg:size-30 md:size-22 md:row-span-2 rounded-full object-cover ring-2 transition-shadow"
+      :style="{ boxShadow: `0 0 0 2px hsl(var(--pa-h) var(--pa-s) var(--pa-ring-l) / 0.5)` }"
     />
     <div
       v-else
-      class="size-32 lg:size-30 md:size-22 md:row-span-2 rounded-full bg-white flex items-center justify-center ring-2 ring-border"
+      class="size-32 lg:size-30 md:size-22 md:row-span-2 rounded-full bg-secondary flex items-center justify-center ring-2 ring-border transition"
     >
       <Icon icon="ph:user" class="text-5xl md:text-3xl text-muted-foreground" />
     </div>
@@ -103,7 +103,7 @@ const { following, toggleFollow, isFollowPending } = useFollow(
     <Badge
       v-if="profile.availableForCommissions"
       variant="secondary"
-      class="gap-1.5 transition-colors duration-700 md:col-span-2 absolute top-0 right-0 rounded-tl-none rounded-br-none rounded-tr-2xl rounded-bl-2xl border-none py-1.5 px-3.5"
+      class="gap-1.5 md:col-span-2 absolute top-0 right-0 rounded-tl-none rounded-br-none rounded-tr-2xl rounded-bl-2xl border-none py-1.5 px-3.5 dark:text-white/70!"
       :style="{
         backgroundColor: `hsl(${paBase} / 0.${!isPhone ? '2' : '3'})`,
         color: `hsl(var(--pa-h) var(--pa-s) calc(var(--pa-l) - 15%))`,
@@ -117,7 +117,7 @@ const { following, toggleFollow, isFollowPending } = useFollow(
     <!-- Bio -->
     <p
       v-if="profile.bio"
-      class="text-sm py-2 md:text-base text-neutral-800 leading-relaxed md:col-span-2 md:py-1 whitespace-pre-wrap"
+      class="text-sm py-2 md:text-base text-neutral-800 dark:text-neutral-300 leading-relaxed md:col-span-2 md:py-1 whitespace-pre-wrap transition-colors"
     >
       {{ profile.bio }}
     </p>
@@ -180,14 +180,7 @@ const { following, toggleFollow, isFollowPending } = useFollow(
         v-else
         variant="outline"
         class="w-full pa-btn md:flex-1 md:mt-2"
-        :style="
-          following
-            ? {
-                backgroundColor: `hsl(var(--pa-h) var(--pa-s) calc(var(--pa-l) + 30%) / 0.2)`,
-                borderColor: `hsl(var(--pa-h) var(--pa-s) var(--pa-l) / 0.3)`,
-              }
-            : {}
-        "
+        :class="{ 'pa-btn--following': following }"
         :disabled="isFollowPending"
         @click="toggleFollow"
       >
@@ -200,13 +193,46 @@ const { following, toggleFollow, isFollowPending } = useFollow(
 
 <style scoped>
 .pa-btn {
-  border-color: hsl(var(--pa-h) var(--pa-s) var(--pa-l) / 0.2);
+  border-color: hsl(var(--pa-h) var(--pa-s) var(--pa-l) / 0.35);
   color: hsl(var(--pa-h) var(--pa-s) calc(var(--pa-l) - 15%));
 }
 
 .pa-btn:hover {
+  border-color: hsl(var(--pa-h) var(--pa-s) var(--pa-l) / 0.2);
+  background-color: hsl(var(--pa-h) var(--pa-s) calc(var(--pa-l) + 25%) / 0.2);
+}
+
+.dark .pa-btn {
+  background-color: transparent;
+  border-color: hsl(var(--pa-h) var(--pa-s) var(--pa-l) / 0.6);
+  color: hsl(var(--pa-h) var(--pa-s) calc(var(--pa-l) + 10%));
+}
+
+.dark .pa-btn:hover {
+  background-color: hsl(var(--pa-h) var(--pa-s) var(--pa-l) / 0.2);
+  border-color: hsl(var(--pa-h) var(--pa-s) var(--pa-l) / 0.3);
+  color: hsl(var(--pa-h) var(--pa-s) calc(var(--pa-l) + 25%));
+}
+
+/* Followed state */
+.pa-btn.pa-btn--following {
   background-color: hsl(var(--pa-h) var(--pa-s) calc(var(--pa-l) + 30%) / 0.2);
   border-color: hsl(var(--pa-h) var(--pa-s) var(--pa-l) / 0.3);
-  color: hsl(var(--pa-h) var(--pa-s) calc(var(--pa-l) - 15%));
+}
+
+.pa-btn.pa-btn--following:hover {
+  background-color: hsl(var(--pa-h) var(--pa-s) calc(var(--pa-l) + 30%) / 0.3);
+  border-color: hsl(var(--pa-h) var(--pa-s) var(--pa-l) / 0.45);
+}
+
+.dark .pa-btn.pa-btn--following {
+  background-color: hsl(var(--pa-h) var(--pa-s) var(--pa-l) / 0.25);
+  border-color: hsl(var(--pa-h) var(--pa-s) var(--pa-l) / 0.4);
+  color: hsl(var(--pa-h) var(--pa-s) calc(var(--pa-l) + 20%));
+}
+
+.dark .pa-btn.pa-btn--following:hover {
+  background-color: hsl(var(--pa-h) var(--pa-s) var(--pa-l) / 0.35);
+  border-color: hsl(var(--pa-h) var(--pa-s) var(--pa-l) / 0.5);
 }
 </style>

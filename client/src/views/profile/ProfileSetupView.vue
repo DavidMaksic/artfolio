@@ -69,13 +69,17 @@ function onSubmit() {
 </script>
 
 <template>
-  <div class="min-h-[85vh] flex flex-col items-center justify-center bg-neutral-100 gap-3 px-4">
-    <Card class="w-full max-w-md shadow-2xl">
-      <CardHeader class="pb-2">
+  <div
+    class="min-h-[85vh] flex flex-col items-center justify-center bg-background gap-3 px-4 sm:px-3 xs:pb-20 sm:mt-4 transition-colors"
+  >
+    <Card :class="`w-full max-w-md shadow-2xl xs:py-5 ${step === 2 && 'sm:pb-3 xs:pb-2'}`">
+      <CardHeader class="pb-2 xs:px-5">
         <!-- Step indicator -->
         <div class="flex items-center gap-2 mb-4">
           <!-- step 1: gradient starts at full color (left half) -->
-          <div class="relative h-1.5 flex-1 rounded-full overflow-hidden bg-muted">
+          <div
+            class="relative h-1.5 flex-1 rounded-full overflow-hidden bg-neutral-200/50 dark:bg-neutral-700/35 transition-colors"
+          >
             <div
               class="absolute inset-0 transition-all duration-500"
               :style="{
@@ -87,7 +91,9 @@ function onSubmit() {
           </div>
 
           <!-- step 2: gradient continues (right half) -->
-          <div class="relative h-1.5 flex-1 rounded-full overflow-hidden bg-muted">
+          <div
+            class="relative h-1.5 flex-1 rounded-full overflow-hidden bg-neutral-200/50 dark:bg-neutral-700/35 transition-colors"
+          >
             <div
               class="absolute inset-0 transition-all duration-500"
               :style="{
@@ -109,12 +115,12 @@ function onSubmit() {
           {{
             step === 1
               ? "Choose a username and display name."
-              : "Help other artists and collectors find and connect with you."
+              : "Help other artists find and connect with you."
           }}
         </p>
       </CardHeader>
 
-      <CardContent>
+      <CardContent class="xs:px-5">
         <form class="space-y-5" @submit.prevent="onSubmit">
           <!-- Step 1 -->
           <template v-if="step === 1">
@@ -138,9 +144,6 @@ function onSubmit() {
                   spellcheck="false"
                 />
               </div>
-              <p class="text-xs text-muted-foreground">
-                artfolio.com/@{{ username || "yourname" }}
-              </p>
             </div>
 
             <div class="space-y-1.5">
@@ -215,7 +218,9 @@ function onSubmit() {
               </div>
             </div>
 
-            <div class="flex items-center justify-between rounded-lg border p-4">
+            <div
+              class="flex items-center justify-between rounded-lg border dark:border-neutral-700/80 p-4"
+            >
               <div class="space-y-0.5">
                 <p class="text-sm font-medium">Available for commissions</p>
                 <p class="text-xs text-muted-foreground">
@@ -236,7 +241,7 @@ function onSubmit() {
           <div class="space-y-2 pt-1">
             <Button
               type="submit"
-              class="w-full"
+              class="w-full transition duration-100"
               :disabled="(step === 1 && !isStep1Valid) || isPending"
             >
               <Icon v-if="isPending" icon="ph:spinner" class="animate-spin mr-2" />
@@ -248,11 +253,14 @@ function onSubmit() {
                 v-if="step === 2"
                 type="button"
                 variant="ghost"
-                class="flex-1 text-muted-foreground"
+                class="flex-1 text-muted-foreground hover:text-neutral-700 dark:hover:bg-neutral-700/40 dark:hover:text-neutral-300 group"
                 :disabled="isPending"
                 @click="step = 1"
               >
-                <Icon icon="ph:arrow-left" class="mr-1" />
+                <Icon
+                  icon="ph:arrow-left"
+                  class="mr-1 group-hover:text-neutral-700 dark:group-hover:text-neutral-300 group transition-colors"
+                />
                 Back
               </Button>
 
@@ -260,11 +268,14 @@ function onSubmit() {
                 v-if="step === 2"
                 type="button"
                 variant="ghost"
-                class="flex-1 text-muted-foreground"
+                class="flex-1 text-muted-foreground hover:text-neutral-700 dark:hover:bg-neutral-700/40 dark:hover:text-neutral-300 group"
                 @click="redirect"
               >
                 Skip for now
-                <Icon icon="ph:arrow-right" class="ml-1" />
+                <Icon
+                  icon="ph:arrow-right"
+                  class="ml-1 group-hover:text-neutral-700 dark:group-hover:text-neutral-300 group transition-colors"
+                />
               </Button>
             </div>
           </div>

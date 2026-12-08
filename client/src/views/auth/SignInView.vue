@@ -54,7 +54,7 @@ onMounted(() => {
 
 <template>
   <div class="grid grid-cols-[1.5fr_2fr] sm:grid-cols-1 items-start">
-    <div class="relative h-screen w-full overflow-hidden sm:hidden">
+    <div class="relative h-screen w-full overflow-hidden sm:hidden dark:opacity-85">
       <!-- Placeholder -->
       <img
         :src="blurred"
@@ -80,11 +80,11 @@ onMounted(() => {
     >
 
     <div
-      class="h-screen flex flex-col items-center justify-center bg-neutral-100 gap-3 px-4 md:-translate-y-5"
+      class="h-screen flex flex-col items-center justify-center bg-background gap-3 px-4 sm:px-3 md:-translate-y-5"
     >
       <!-- Logo -->
       <button
-        class="font-logo font-bold text-2xl tracking-tight transition-opacity hover:opacity-70 bg-linear-to-r from-blue-accent-700 to-red-accent-500 styled-text"
+        class="font-logo font-bold text-2xl tracking-tight transition-opacity hover:opacity-70 bg-linear-to-r from-blue-accent-700 to-red-accent-500 dark:from-white sm:dark:from-white/80 dark:to-white sm:dark:to-white/80 styled-text"
         @click="router.push({ name: 'home' })"
       >
         Artfolio

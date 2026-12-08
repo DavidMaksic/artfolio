@@ -26,7 +26,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits);
       v-bind="{ ...$attrs, ...forwarded }"
       :class="
         cn(
-          'group/drawer-content bg-neutral-100 fixed z-50 flex h-auto flex-col',
+          'group/drawer-content bg-background dark:bg-card fixed z-50 flex h-auto flex-col',
           'will-change-transform transform-[translate3d(var(--drawer-swipe-movement-x,0px),var(--drawer-swipe-movement-y,0px),0)]',
           'transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] data-swiping:duration-0 data-swiping:select-none',
           'data-[state=open]:animate-in data-[state=closed]:animate-out',
@@ -39,7 +39,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits);
       "
     >
       <DrawerHandle
-        class="bg-neutral-300/80 mx-auto mt-4 hidden h-2 w-25 shrink-0 rounded-full group-data-[swipe-direction=down]/drawer-content:block"
+        class="bg-neutral-300/80 dark:bg-neutral-700/90 mx-auto mt-4 hidden h-2 w-25 shrink-0 rounded-full group-data-[swipe-direction=down]/drawer-content:block"
       />
       <slot />
     </DrawerContent>

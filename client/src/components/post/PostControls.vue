@@ -59,7 +59,7 @@ onUnmounted(() => {
     "
   >
     <button
-      class="pointer-events-auto absolute left-4 md:left-2 top-8 md:top-6 -translate-y-1/2 bg-neutral-800/20 hover:bg-black/30 text-white rounded-full p-2 md:p-1.5 transition-colors backdrop-blur-xl"
+      class="pointer-events-auto absolute left-4 md:left-2 top-8 md:top-6 -translate-y-1/2 bg-neutral-800/20 dark:bg-neutral-700/50 hover:bg-black/30 dark:hover:bg-neutral-700/80 text-white dark:text-neutral-400 sm:dark:text-neutral-300 rounded-full p-2 md:p-1.5 transition-colors backdrop-blur-xl"
       aria-label="Close button"
       @click="emit('close')"
     >
@@ -68,7 +68,7 @@ onUnmounted(() => {
 
     <button
       v-if="hasPrev"
-      class="pointer-events-auto absolute left-4 md:left-2 top-1/2 -translate-y-1/2 bg-neutral-800/20 hover:bg-black/30 text-white rounded-full p-2.5 md:p-2 transition-colors backdrop-blur-xl"
+      class="pointer-events-auto absolute left-4 md:left-2 top-1/2 -translate-y-1/2 bg-neutral-800/20 dark:bg-neutral-700/50 hover:bg-black/30 dark:hover:bg-neutral-700/80 text-white dark:text-neutral-400 sm:dark:text-neutral-300 rounded-full p-2.5 md:p-2 transition-colors backdrop-blur-xl"
       aria-label="Previous post"
       @click="navigatePrev"
     >
@@ -77,7 +77,7 @@ onUnmounted(() => {
 
     <button
       v-if="hasNext"
-      class="pointer-events-auto absolute right-4 md:right-2 top-1/2 -translate-y-1/2 bg-neutral-800/20 hover:bg-black/30 text-white rounded-full p-2.5 md:p-2 transition-colors backdrop-blur-xl"
+      class="pointer-events-auto absolute right-4 md:right-2 top-1/2 -translate-y-1/2 bg-neutral-800/20 dark:bg-neutral-700/50 hover:bg-black/30 dark:hover:bg-neutral-700/80 text-white dark:text-neutral-400 sm:dark:text-neutral-300 rounded-full p-2.5 md:p-2 transition-colors backdrop-blur-xl"
       aria-label="Next post"
       @click="navigateNext"
     >

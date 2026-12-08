@@ -221,8 +221,8 @@ function clearAllFilters() {
 </script>
 
 <template>
-  <div class="min-h-screen bg-neutral-100">
-    <main class="w-full mx-auto px-5 sm:px-0 py-8 md:pt-6 sm:pt-2 flex flex-col">
+  <div class="min-h-screen bg-background transition-colors">
+    <main class="w-full mx-auto px-5 sm:px-0 py-8 md:pt-6 sm:pt-4 flex flex-col">
       <!-- Filter bar -->
       <div
         class="grid grid-cols-3 xl:grid-cols-2 md:grid-cols-[1fr_auto] md:gap-4 sm:gap-2 mb-1 px-5 sm:px-3"
@@ -235,9 +235,10 @@ function clearAllFilters() {
             <button
               v-for="tag in trendingTags"
               :key="tag.id"
-              class="text-[0.92rem] px-4 py-1.5 rounded-full border border-neutral-200 bg-white text-muted-foreground hover:border-neutral-400/80 transition-colors"
+              class="text-[0.92rem] px-4 py-1.5 rounded-full border bg-secondary text-muted-foreground hover:border-neutral-400/80 dark:hover:border-neutral-600/80 transition-colors"
               :class="{
-                'border-neutral-300 text-foreground bg-neutral-100!': debouncedQuery === tag.name,
+                'border-neutral-300 dark:border-neutral-700 text-foreground bg-transparent! dark:hover:border-neutral-500/70!':
+                  debouncedQuery === tag.name,
               }"
               @click="selectTag(tag.name)"
             >
@@ -250,7 +251,7 @@ function clearAllFilters() {
               v-for="w in ['w-20', 'w-26', 'w-22']"
               :key="w"
               :class="['h-8 rounded-full', w]"
-              class="animate-pulse bg-neutral-200"
+              class="animate-pulse bg-neutral-200 dark:bg-secondary"
             />
           </template>
         </div>
@@ -265,7 +266,7 @@ function clearAllFilters() {
             v-model="rawQuery"
             type="text"
             :placeholder="!isPhone ? 'Search…' : 'Search by tag, category or description…'"
-            class="w-full h-12 sm:h-10 rounded-2xl border border-neutral-200 bg-white px-11 text-[0.92rem] shadow-xs placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-ring"
+            class="w-full h-12 sm:h-10 rounded-2xl border bg-secondary px-11 text-[0.92rem] shadow-xs placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-ring transition-[color,box-shadow]"
           />
           <button
             v-if="rawQuery"
@@ -290,7 +291,7 @@ function clearAllFilters() {
               <ComboboxTrigger as-child>
                 <Button
                   variant="outline"
-                  class="w-50 h-10 pl-4! rounded-lg justify-between font-normal hover:bg-white text-[0.92rem]"
+                  class="w-50 h-10 pl-4! rounded-lg justify-between font-normal bg-white! dark:bg-neutral-800! text-[0.92rem]"
                 >
                   {{ selectedCategory?.label ?? "All categories" }}
                   <Icon icon="ph:caret-up-down" class="opacity-50" />
@@ -303,7 +304,7 @@ function clearAllFilters() {
               <ComboboxGroup>
                 <ComboboxItem
                   :value="null"
-                  class="px-2.5 text-[0.92rem]"
+                  class="px-2.5 text-[0.92rem] dark:hover:bg-neutral-600/20! dark:data-[highlighted]:bg-neutral-600/20!"
                   @select="selectCategory(null)"
                 >
                   All categories
@@ -313,7 +314,7 @@ function clearAllFilters() {
                   v-for="cat in categories"
                   :key="cat.value"
                   :value="cat"
-                  class="px-2.5 text-[0.92rem] rounded-md"
+                  class="px-2.5 text-[0.92rem] rounded-md dark:hover:bg-neutral-600/20!"
                 >
                   {{ cat.label }}
                   <ComboboxItemIndicator><Icon icon="ph:check" /></ComboboxItemIndicator>
@@ -323,7 +324,9 @@ function clearAllFilters() {
           </Combobox>
 
           <Select :model-value="sort" @update:model-value="setSort">
-            <SelectTrigger class="w-32 pl-4! bg-white h-10! rounded-lg text-[0.92rem]">
+            <SelectTrigger
+              class="w-32 pl-4! bg-white! dark:bg-neutral-800! h-10! rounded-lg text-[0.92rem] border-border"
+            >
               <SelectValue />
             </SelectTrigger>
             <SelectContent class="rounded-lg">
@@ -344,7 +347,7 @@ function clearAllFilters() {
           Filters
           <span
             v-if="activeFilterCount > 0"
-            class="absolute -top-1.5 -right-1.5 size-5 rounded-full bg-linear-to-r from-blue-accent-600/90 to-red-accent-500/90 text-background text-xs flex items-center justify-center font-medium"
+            class="absolute -top-1.5 -right-1.5 size-5 rounded-full bg-linear-to-r from-blue-accent-600/90 to-red-accent-500/90 text-white text-xs flex items-center justify-center font-medium"
           >
             {{ activeFilterCount }}
           </span>
@@ -368,10 +371,10 @@ function clearAllFilters() {
             @select-tag="selectTag"
           />
 
-          <div class="mt-auto flex gap-3 pt-6 border-t border-neutral-200/80">
+          <div class="mt-auto flex gap-3 pt-6 border-t border-border">
             <Button
               variant="outline"
-              class="flex-1 h-10 rounded-xl"
+              class="flex-1 h-10 rounded-xl bg-secondary transition duration-100"
               :disabled="activeFilterCount === 0"
               @click="clearAllFilters"
             >
@@ -385,7 +388,7 @@ function clearAllFilters() {
       </Drawer>
 
       <Sheet v-else v-model:open="filtersOpen">
-        <SheetContent side="right" class="flex flex-col gap-2 w-84 rounded-l-2xl bg-neutral-100">
+        <SheetContent side="right" class="flex flex-col gap-2 w-84 rounded-l-2xl">
           <SheetHeader
             class="flex-row sm:justify-center sm:text-lg items-center justify-between px-6 sm:px-0"
           >
@@ -404,7 +407,7 @@ function clearAllFilters() {
           />
 
           <div
-            class="mt-auto flex gap-3 px-5 py-5 sm:pb-0 sm:pt-6 sm:px-0 border-t border-neutral-200/80"
+            class="mt-auto flex gap-3 px-5 py-5 sm:pb-0 sm:pt-6 sm:px-0 border-t border-border dark:border-neutral-700/80"
           >
             <Button
               variant="outline"
@@ -460,7 +463,12 @@ function clearAllFilters() {
 
       <!-- Load more -->
       <div v-if="hasNextPage" class="mt-2 flex justify-center">
-        <Button variant="outline" :disabled="isFetchingNextPage" @click="fetchNextPage()">
+        <Button
+          variant="outline"
+          class="bg-secondary hover:bg-secondary/50"
+          :disabled="isFetchingNextPage"
+          @click="fetchNextPage()"
+        >
           <Icon v-if="isFetchingNextPage" icon="ph:spinner" class="mr-2 animate-spin" />
           <Icon icon="ph:caret-down" class="mr-0.5" />
           {{ isFetchingNextPage ? "Loading…" : "Load more" }}

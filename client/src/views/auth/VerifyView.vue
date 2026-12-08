@@ -78,7 +78,9 @@ const { mutate: resendCode, isPending } = useMutation({
 </script>
 
 <template>
-  <div class="min-h-[85vh] flex flex-col items-center justify-center bg-neutral-100 gap-3 px-4">
+  <div
+    class="min-h-[85vh] flex flex-col items-center justify-center bg-background gap-3 px-4 sm:px-3 transition-colors"
+  >
     <Card v-if="!autoCode" class="w-full max-w-sm shadow-2xl">
       <CardHeader class="space-y-1">
         <CardTitle class="text-xl">Check your email</CardTitle>
@@ -119,8 +121,8 @@ const { mutate: resendCode, isPending } = useMutation({
         <!-- Resend -->
         <div class="text-sm text-muted-foreground">
           <p class="text-sm text-muted-foreground mb-0.5">
-            <span class="font-medium text-red-700/70">Important:</span> Email will be sent to your
-            spam folder.
+            <span class="font-medium text-red-700/70 dark:text-red-300">Important:</span> Email will
+            be sent to your spam folder.
           </p>
 
           Didn't get it?
@@ -146,8 +148,16 @@ const { mutate: resendCode, isPending } = useMutation({
         </div>
 
         <!-- Back -->
-        <Button variant="ghost" class="w-full" @click="router.push({ name: 'sign-in' })">
-          <Icon icon="ph:arrow-left" class="mr-2 text-base" aria-hidden="true" />
+        <Button
+          variant="ghost"
+          class="w-full text-muted-foreground hover:text-neutral-700 dark:hover:bg-neutral-700/40 dark:hover:text-neutral-300 group"
+          @click="router.push({ name: 'sign-in' })"
+        >
+          <Icon
+            icon="ph:arrow-left"
+            class="mr-2 text-base group-hover:text-neutral-700 dark:group-hover:text-neutral-300 group transition-colors"
+            aria-hidden="true"
+          />
           Back to sign in
         </Button>
       </CardContent>

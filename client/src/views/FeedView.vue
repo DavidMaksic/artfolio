@@ -184,17 +184,17 @@ function closePost() {
 </script>
 
 <template>
-  <div class="min-h-screen bg-neutral-100">
+  <div class="min-h-screen bg-background transition-colors">
     <!-- Discovery banner — guests only -->
     <motion.div
       v-if="!auth.user"
-      class="border-b border-b-neutral-300/80 bg-linear-to-r from-blue-accent-400 to-red-accent-300 px-6 py-3 md:border-t md:border-t-neutral-300/80"
+      class="bg-linear-to-r from-blue-accent-400 to-red-accent-300 dark:from-blue-accent-800 dark:to-red-accent-700 px-6 py-3 md:border-t sm:hidden"
       :initial="{ opacity: 0 }"
       :animate="{ opacity: 1 }"
       :exit="{ opacity: 0 }"
       :transition="{ type: 'tween', duration: 0.2, ease: 'easeOut' }"
     >
-      <p class="text-center text-sm text-white">
+      <p class="text-center text-sm text-white opacity-80">
         Discover work from artists on Artfolio —
         <RouterLink :to="{ name: 'sign-in' }" class="underline font-semibold">sign in</RouterLink>
         to get a feed tailored to you
@@ -223,14 +223,14 @@ function closePost() {
             <Button
               variant="secondary"
               size="sm"
-              class="px-2.5 text-text hover:text-neutral-600 hover:bg-white"
+              class="px-2.5 ml-2 text-text bg-transparent"
               @click="feedStore.retryPosting(queryClient)"
               >Retry</Button
             >
             <Button
               variant="secondary"
               size="sm"
-              class="px-2.5 mr-1 text-text hover:text-neutral-600 hover:bg-white"
+              class="px-2.5 mr-1 text-text bg-transparent"
               @click="feedStore.discardPosting()"
               >Discard</Button
             >

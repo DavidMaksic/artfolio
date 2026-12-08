@@ -73,13 +73,13 @@ const router = createRouter({
       path: "/explore",
       name: "explore",
       component: () => import("@/views/ExploreView.vue"),
-      meta: { title: "Explore" },
+      meta: { title: "Explore", darkBackdrop: true },
     },
     {
       path: "/:username",
       name: "profile",
       component: () => import("@/views/profile/ProfileView.vue"),
-      meta: { title: "Profile" },
+      meta: { title: "Profile", darkBackdrop: true },
     },
   ],
 });

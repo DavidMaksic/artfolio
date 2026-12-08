@@ -24,7 +24,10 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits);
 </script>
 
 <template>
-  <div data-slot="command-input-wrapper" class="flex h-10 items-center gap-2 border-b px-3">
+  <div
+    data-slot="command-input-wrapper"
+    class="flex h-10 items-center gap-2 border-b border-b-neutral-400/20 px-3"
+  >
     <PhMagnifyingGlass class="size-4 shrink-0 opacity-50" />
     <ComboboxInput
       data-slot="command-input"

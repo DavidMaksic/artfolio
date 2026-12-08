@@ -143,9 +143,9 @@ function onSubmit(e: SubmitEvent) {
 
 <template>
   <div
-    class="min-h-screen flex flex-col justify-center bg-neutral-100 gap-3 pt-4 sm:pt-0 pb-20 px-4 max-w-lg mx-auto"
+    class="min-h-screen flex flex-col justify-center bg-background gap-3 pt-4 sm:pt-3 pb-20 px-4 sm:px-3 max-w-lg mx-auto transition-colors"
   >
-    <div class="flex items-center gap-2">
+    <div class="flex items-center gap-2 sm:hidden">
       <Button variant="ghost" size="icon" @click="router.back()">
         <Icon icon="ph:arrow-left" class="size-5 mt-0.5" />
       </Button>
@@ -153,8 +153,8 @@ function onSubmit(e: SubmitEvent) {
     </div>
 
     <template v-if="isLoadingProfile">
-      <Card>
-        <CardContent class="space-y-5">
+      <Card class="mt-2 xs:py-5">
+        <CardContent class="space-y-5 xs:px-5">
           <!-- Profile image upload -->
           <div class="flex flex-col items-center gap-3 justify-center mb-4">
             <Skeleton class="size-28 rounded-full" />
@@ -225,8 +225,8 @@ function onSubmit(e: SubmitEvent) {
     </template>
 
     <template v-else>
-      <Card>
-        <CardContent>
+      <Card class="mt-2 xs:py-5">
+        <CardContent class="xs:px-5">
           <form class="space-y-5" @submit="onSubmit">
             <div class="flex justify-center mb-4">
               <ProfileImageUpload
@@ -316,7 +316,9 @@ function onSubmit(e: SubmitEvent) {
               </div>
             </div>
 
-            <div class="flex items-center justify-between rounded-lg border p-4">
+            <div
+              class="flex items-center justify-between rounded-lg border dark:border-neutral-700/80 p-4 transition-colors"
+            >
               <div class="space-y-0.5">
                 <p class="text-sm font-medium">Available for commissions</p>
                 <p class="text-xs text-muted-foreground">
@@ -384,10 +386,7 @@ function onSubmit(e: SubmitEvent) {
                   </AlertDialogHeader>
                   <AlertDialogFooter>
                     <AlertDialogCancel>Cancel</AlertDialogCancel>
-                    <AlertDialogAction
-                      class="from-red-700/70 to-red-700/70 hover:from-red-700/80 hover:to-red-700/80"
-                      @click="auth.deleteAccount()"
-                    >
+                    <AlertDialogAction variant="destructive" @click="auth.deleteAccount()">
                       Yes, delete everything
                     </AlertDialogAction>
                   </AlertDialogFooter>

@@ -9,11 +9,11 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-linear-to-r from-blue-accent-700 to-red-accent-500 text-primary-foreground hover:from-blue-accent-600 hover:to-red-accent-400 shadow-[0_6px_20px_0_var(--color-red-accent-200)]/60",
+          "bg-linear-to-r from-blue-accent-700 to-red-accent-500 text-primary-foreground dark:text-white hover:from-blue-accent-600 hover:to-red-accent-400 shadow-[0_6px_20px_0_var(--color-red-accent-200)]/60 dark:shadow-none",
         destructive:
           "bg-destructive text-white hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/60",
         outline:
-          "border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:bg-input/30 dark:border-input dark:hover:bg-input/50",
+          "border bg-outline hover:bg-input/30 dark:bg-input/30 dark:hover:bg-input/50 dark:text-white/80 shadow-xs",
         secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
         ghost: "hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50",
         link: "text-primary underline-offset-4 hover:underline",

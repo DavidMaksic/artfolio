@@ -131,17 +131,17 @@ function handleSubmit() {
 
 <template>
   <div
-    class="min-h-screen pt-4 sm:pt-0 pb-20 flex flex-col bg-neutral-100 gap-4 sm:gap-2 px-8 xs:px-5 max-w-xl mx-auto"
+    class="min-h-screen pt-4 sm:pt-2.5 pb-20 flex flex-col bg-background transition-colors gap-4 sm:gap-2 px-8 xs:px-3 max-w-xl mx-auto"
   >
-    <div class="flex items-center gap-2">
+    <div class="flex items-center gap-2 sm:hidden">
       <Button variant="ghost" size="icon" @click="router.back()">
         <Icon icon="ph:arrow-left" class="size-5 mt-0.5" />
       </Button>
       <h1 class="text-xl font-bold">New Post</h1>
     </div>
 
-    <Card>
-      <CardContent>
+    <Card class="mt-2 xs:py-5">
+      <CardContent class="xs:px-5">
         <form class="space-y-5" @submit.prevent="handleSubmit">
           <!-- Image Upload -->
           <div class="space-y-2">
@@ -197,11 +197,11 @@ function handleSubmit() {
                 'border-2 border-dashed rounded-lg text-center transition duration-200',
                 isSubmitting
                   ? 'opacity-50 cursor-not-allowed'
-                  : 'cursor-default hover:border-neutral-400/60 hover:bg-neutral-100',
+                  : 'cursor-default dark:border-neutral-700/80 hover:border-neutral-400/60 dark:hover:border-neutral-600/60 hover:bg-neutral-100 dark:hover:bg-input/30',
                 images.length > 0 ? 'py-3' : 'py-24 sm:py-14',
               ]"
-              @drop="!isSubmitting && handleDrop($event)"
               @dragover.prevent
+              @drop="!isSubmitting && handleDrop($event)"
               @click="!isSubmitting && ($refs.fileInput as HTMLInputElement).click()"
             >
               <Icon
@@ -309,11 +309,7 @@ function handleSubmit() {
       </AlertDialogHeader>
       <AlertDialogFooter>
         <AlertDialogCancel>Keep editing</AlertDialogCancel>
-        <AlertDialogAction
-          variant="destructive"
-          class="from-red-700/70 to-red-700/70 hover:from-red-700/80 hover:to-red-700/80"
-          @click="confirmLeave"
-        >
+        <AlertDialogAction variant="destructive" @click="confirmLeave">
           Discard post
         </AlertDialogAction>
       </AlertDialogFooter>
@@ -355,7 +351,7 @@ function handleSubmit() {
   position: relative;
   overflow: hidden;
   cursor: grab;
-  border: 1px solid var(--color-neutral-200);
+  border: 1px solid var(--color-border);
   border-radius: 12px;
   max-height: 40rem;
 

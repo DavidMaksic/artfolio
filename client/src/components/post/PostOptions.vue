@@ -67,12 +67,13 @@ function copyPostLink() {
         icon="ph:dots-three"
         :class="
           cn(
-            'text-4xl text-neutral-700 hover:bg-neutral-100 transition-colors p-1.5 rounded-md',
+            'text-4xl text-neutral-700 dark:text-neutral-300/90 dark:hover:bg-neutral-800 transition-colors p-1.5 rounded-md',
             props.iconStyle,
           )
         "
       />
     </DropdownMenuTrigger>
+
     <AlertDialog>
       <DropdownMenuContent align="end" class="rounded-lg w-36">
         <DropdownMenuItem class="text-[0.92rem]" @click="copyPostLink">
@@ -84,12 +85,12 @@ function copyPostLink() {
             class="text-[0.92rem]"
             @click="router.push({ name: 'post-edit', params: { id: postId } })"
           >
-            <Icon icon="ph:pencil-simple-line" class="mr-2 text-sm text-neutral-600" />
+            <Icon icon="ph:pencil-simple-line" class="mr-2 text-sm" />
             Edit
           </DropdownMenuItem>
           <AlertDialogTrigger as-child>
             <DropdownMenuItem
-              class="text-destructive hover:text-destructive! hover:bg-red-50! text-[0.92rem]"
+              class="text-destructive dark:text-red-300 hover:text-destructive! dark:hover:text-red-300! hover:bg-red-50! dark:hover:bg-red-300/15! text-[0.92rem]"
             >
               <Icon icon="ph:x" class="mr-2 text-sm" />
               Delete
@@ -97,6 +98,7 @@ function copyPostLink() {
           </AlertDialogTrigger>
         </template>
       </DropdownMenuContent>
+
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Delete this post?</AlertDialogTitle>
@@ -106,10 +108,7 @@ function copyPostLink() {
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <AlertDialogAction
-            class="from-red-700/70 to-red-700/70 hover:from-red-700/80 hover:to-red-700/80"
-            @click="deletePostMutation.mutate()"
-          >
+          <AlertDialogAction variant="destructive" @click="deletePostMutation.mutate()">
             Delete
           </AlertDialogAction>
         </AlertDialogFooter>

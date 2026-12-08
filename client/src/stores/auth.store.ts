@@ -94,6 +94,7 @@ export const useAuthStore = defineStore("auth", () => {
     // Then delete the user via Better Auth
     const result = await authClient.deleteUser();
     if (result.error) throw new Error(result.error.message);
+
     await queryClient.invalidateQueries({ queryKey: ["session"] });
     await queryClient.invalidateQueries({ queryKey: ["feed"] });
     await queryClient.invalidateQueries({ queryKey: ["discussions"] });

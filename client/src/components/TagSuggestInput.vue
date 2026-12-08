@@ -117,7 +117,7 @@ function addSuggested(name: string) {
             v-for="s in suggestions"
             :key="s.id"
             :value="s.name"
-            class="flex flex-col items-start px-3 py-2 text-sm data-highlighted:bg-neutral-100/50 not-last:border-b not-last:border-b-neutral-200/50"
+            class="flex flex-col items-start px-3 py-2 text-sm data-highlighted:bg-neutral-100/50 dark:data-highlighted:bg-neutral-800/25 not-last:border-b not-last:border-b-neutral-200/50 dark:not-last:border-b-neutral-600/60 transition duration-75"
             @select.prevent="addSuggested(s.name)"
           >
             <span>{{ s.name }}</span>
