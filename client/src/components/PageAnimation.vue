@@ -1,5 +1,10 @@
 <script setup lang="ts">
+import { useNavbarColor } from "@/composables/useNavbarColor";
+import { useTheme } from "@/composables/useTheme";
 import { motion } from "motion-v";
+
+const { theme } = useTheme();
+useNavbarColor(theme);
 </script>
 
 <template>

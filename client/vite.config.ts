@@ -19,8 +19,8 @@ export default defineConfig({
         description: "A full-stack social media platform for artists",
         start_url: "/",
         display: "standalone",
-        background_color: "#f5f5f5",
-        theme_color: "#f5f5f5",
+        background_color: "#e5e5e5",
+        theme_color: "#e5e5e5",
         icons: [
           {
             src: "/icon-mobile.png",
