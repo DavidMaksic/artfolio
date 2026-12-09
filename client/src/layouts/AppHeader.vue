@@ -40,7 +40,7 @@ const profileReady = computed(
         <button
           :class="
             cn(
-              'font-logo font-bold text-xl tracking-tight hover:opacity-70 dark:hover:opacity-80 md:hidden transition',
+              'font-logo font-bold text-xl tracking-tight hover:opacity-70 dark:hover:opacity-80 md:hidden transition pl-px',
               'bg-linear-to-r from-blue-accent-700 to-red-accent-500 dark:from-white dark:to-white styled-text',
               isProfile && 'from-neutral-600 to-neutral-600',
             )
@@ -80,7 +80,7 @@ const profileReady = computed(
       <button
         :class="
           cn(
-            'sm:justify-self-start sm:pl-1.5 font-logo font-bold text-2xl tracking-tight transition-opacity hidden md:block',
+            'sm:justify-self-start sm:pl-1.5 font-logo font-bold text-2xl tracking-tight transition hidden md:block',
             'bg-linear-to-r from-blue-accent-700 to-red-accent-500 dark:from-white/90 dark:to-white/90 styled-text',
             isProfile && 'from-neutral-700 to-neutral-700',
           )
