@@ -39,12 +39,18 @@ test.describe('post detail modal', () => {
       const modal = await openPostModal(signedIn, second);
       await expect(modal.getByText('Second post')).toBeVisible();
 
-      await signedIn.page.getByLabel('Next post').click();
+      await signedIn.page
+         .getByLabel('Next post')
+         .locator('visible=true')
+         .click();
       await expect(modal.getByText('First post')).toBeVisible({
          timeout: 10_000,
       });
 
-      await signedIn.page.getByLabel('Previous post').click();
+      await signedIn.page
+         .getByLabel('Previous post')
+         .locator('visible=true')
+         .click();
       await expect(modal.getByText('Second post')).toBeVisible({
          timeout: 10_000,
       });

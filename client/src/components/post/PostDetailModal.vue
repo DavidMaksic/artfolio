@@ -38,6 +38,7 @@ const { data: post, isPending } = useQuery({
       <motion.div
         v-if="postId"
         key="post-detail-modal"
+        data-testid="post-modal"
         class="group fixed inset-0 z-50 grid grid-cols-[3.76fr_1fr] 2xl:grid-cols-[3fr_1fr] xl:grid-cols-[2fr_1fr] md:block backdrop-blur-3xl bg-neutral-100/40 dark:bg-transparent dark:backdrop-brightness-90 md:dark:backdrop-brightness-25 dark:backdrop-saturate-50 data-backdrop:dark:backdrop-brightness-20"
         :data-backdrop="route.meta.darkBackdrop"
         :initial="{ opacity: 0 }"
