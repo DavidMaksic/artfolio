@@ -1,3 +1,4 @@
+import { useLocalStorage } from "@vueuse/core";
 import { trpc } from "@/lib/trpc";
 import { ref } from "vue";
 
@@ -35,10 +36,28 @@ function pickAccent(colors: { hex: string; weight: number }[]): [number, number,
   return candidates[0]?.hsl ?? null;
 }
 
-// Composable
+const MAX_ENTRIES = 100;
+
+function setCached(url: string, hsl: Hsl) {
+  const next = { ...paletteCache.value };
+  delete next[url]; // re-insert at the end if it already exists
+  next[url] = hsl;
+
+  const keys = Object.keys(next);
+  for (const key of keys.slice(0, Math.max(0, keys.length - MAX_ENTRIES))) {
+    delete next[key];
+  }
+
+  paletteCache.value = next;
+}
+
+type Hsl = [number, number, number];
+
+// Shared across all callers, persisted across page loads
+const paletteCache = useLocalStorage<Record<string, Hsl>>("profile-palette-cache", {});
 
 export function useProfilePalette() {
-  const accentHsl = ref<[number, number, number] | null>(null);
+  const accentHsl = ref<Hsl | null>(null);
   const isLoading = ref(false);
 
   async function extractPalette(imageUrl: string | null | undefined) {
@@ -47,12 +66,22 @@ export function useProfilePalette() {
       return;
     }
 
+    // Instant path: cached
+    const cached = paletteCache.value[imageUrl];
+    if (cached) {
+      accentHsl.value = cached;
+      setCached(imageUrl, cached);
+      return;
+    }
+
     isLoading.value = true;
     try {
       const { colors } = await trpc.profile.getProfilePalette.query({
         profileImageUrl: imageUrl,
       });
-      accentHsl.value = pickAccent(colors);
+      const picked = pickAccent(colors);
+      accentHsl.value = picked;
+      if (picked) setCached(imageUrl, picked);
     } catch {
       accentHsl.value = null;
     } finally {

@@ -20,6 +20,7 @@ const props = defineProps<{
   isLoadingPosts: boolean;
   accentOverlay?: boolean;
   showEmptyState?: boolean;
+  animateHsl?: boolean;
 }>();
 
 const route = useRoute();
@@ -262,12 +263,8 @@ function skeletonTransition(index: number) {
 
             <!-- Hover overlay -->
             <div
-              class="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-3"
-              :style="
-                accentOverlay
-                  ? 'background: radial-gradient(ellipse at top right, hsl(var(--pa-h) var(--pa-s) var(--pa-l) / 0.4) 0%, hsl(0 0% 0% / 0.55) 100%);'
-                  : 'background: radial-gradient(ellipse at top right, hsl(0 0% 40% / 0.4) 0%, hsl(0 0% 0% / 0.55) 100%);'
-              "
+              class="post-overlay absolute inset-0 flex items-end p-3 opacity-0 group-hover:opacity-100"
+              :class="[accentOverlay && 'post-overlay-accent', animateHsl && 'post-overlay-anim']"
             >
               <div class="flex items-center gap-4 text-neutral-200">
                 <div v-if="post.likeCount" class="flex items-center gap-1.5">

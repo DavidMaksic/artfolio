@@ -78,12 +78,26 @@ const cssVars = computed(() => {
     "--pa-s": `${s}%`,
     "--pa-l": `${l}%`,
     "--pa-ring-l": `${Math.min(l + 25, isDark.value ? 65 : 82)}%`,
+    "--pa-h-dur": paletteReady.value ? "0.4s" : "0s",
   };
 });
 
 const bgShown = ref(false);
 const animateHsl = ref(false);
+const paletteReady = ref(false);
 const paBase = computed(() => "var(--pa-h) var(--pa-s) var(--pa-l)");
+
+watch(
+  () => accentHsl.value,
+  async (val) => {
+    if (val && !paletteReady.value) {
+      await nextTick();
+      await new Promise((r) => requestAnimationFrame(r));
+      paletteReady.value = true;
+    }
+  },
+  { immediate: true },
+);
 
 watch(
   () => !!profile.value,
@@ -110,11 +124,7 @@ const bgAlpha = computed(() => {
 </script>
 
 <template>
-  <div
-    class="min-h-screen bg-background transition-colors"
-    :class="{ 'pa-vars-anim': animateHsl }"
-    :style="cssVars"
-  >
+  <div class="min-h-screen bg-background" :class="{ 'pa-vars-anim': animateHsl }" :style="cssVars">
     <!-- Loading or Profile -->
     <template v-if="isPending || profile">
       <div class="relative md:pt-5 sm:pt-0 flex md:flex-col min-h-screen transition">
@@ -146,6 +156,7 @@ const bgAlpha = computed(() => {
           :isOwner="isPending ? false : isOwner"
           :isLoadingPosts="isPending || isLoadingPosts"
           :accentOverlay="true"
+          :animateHsl
         />
       </div>
     </template>
