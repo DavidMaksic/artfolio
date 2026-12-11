@@ -124,7 +124,11 @@ const bgAlpha = computed(() => {
 </script>
 
 <template>
-  <div class="min-h-screen bg-background" :class="{ 'pa-vars-anim': animateHsl }" :style="cssVars">
+  <div
+    class="profile-root min-h-screen bg-background"
+    :class="{ 'pa-vars-anim': paletteReady }"
+    :style="cssVars"
+  >
     <!-- Loading or Profile -->
     <template v-if="isPending || profile">
       <div class="relative md:pt-5 sm:pt-0 flex md:flex-col min-h-screen transition">
