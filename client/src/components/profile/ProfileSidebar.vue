@@ -18,6 +18,7 @@ const props = defineProps<{
   profile: ProfileWithFollow;
   isOwner: boolean;
   paBase: string;
+  animateHsl: boolean;
   postCount: number | undefined;
 }>();
 
@@ -61,7 +62,8 @@ const { following, toggleFollow, isFollowPending } = useFollow(
       v-if="profile.profileImageUrl"
       :src="profile.profileImageUrl"
       :alt="profile.displayName ?? profile.username"
-      class="size-32 lg:size-30 md:size-22 md:row-span-2 rounded-full object-cover ring-2 transition-shadow"
+      class="size-32 lg:size-30 md:size-22 md:row-span-2 rounded-full object-cover ring-2 transition-shadow pa-ring"
+      :class="{ 'pa-anim': animateHsl }"
       :style="{ boxShadow: `0 0 0 2px hsl(var(--pa-h) var(--pa-s) var(--pa-ring-l) / 0.5)` }"
     />
     <div
@@ -104,6 +106,7 @@ const { following, toggleFollow, isFollowPending } = useFollow(
       v-if="profile.availableForCommissions"
       variant="secondary"
       class="gap-1.5 md:col-span-2 absolute top-0 right-0 rounded-tl-none rounded-br-none rounded-tr-2xl rounded-bl-2xl border-none py-1.5 px-3.5 dark:text-white/70!"
+      :class="{ 'pa-anim': animateHsl }"
       :style="{
         backgroundColor: `hsl(${paBase} / 0.${!isPhone ? '2' : '3'})`,
         color: `hsl(var(--pa-h) var(--pa-s) calc(var(--pa-l) - 15%))`,

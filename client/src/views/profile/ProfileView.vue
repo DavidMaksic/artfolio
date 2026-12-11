@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { computed, watch, watchEffect } from "vue";
+import { computed, nextTick, ref, watch, watchEffect } from "vue";
 import { useMediaQuery, useTitle } from "@vueuse/core";
-import { cn, relativeLuminance } from "@/lib/utils";
 import { useRoute, useRouter } from "vue-router";
 import { useProfilePalette } from "@/composables/useProfilePalette";
+import { relativeLuminance } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth.store";
 import { useQuery } from "@tanstack/vue-query";
 import { useTheme } from "@/composables/useTheme";
@@ -81,26 +81,48 @@ const cssVars = computed(() => {
   };
 });
 
-// Shorthand used in :style bindings so the template stays readable.
+const bgShown = ref(false);
+const animateHsl = ref(false);
 const paBase = computed(() => "var(--pa-h) var(--pa-s) var(--pa-l)");
+
+watch(
+  () => !!profile.value,
+  async (has) => {
+    if (!has) {
+      bgShown.value = false;
+      animateHsl.value = false;
+      return;
+    }
+    // Ensure the element has painted at alpha 0 before fading in
+    await nextTick();
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    bgShown.value = true;
+    animateHsl.value = true;
+  },
+  { immediate: true },
+);
+
+const bgAlpha = computed(() => {
+  if (!bgShown.value) return 0;
+  if (isDark.value) return isPhone.value ? 0.3 : 0.6;
+  return isPhone.value ? 0.6 : 1;
+});
 </script>
 
 <template>
-  <div class="min-h-screen bg-background transition-colors" :style="cssVars">
+  <div
+    class="min-h-screen bg-background transition-colors"
+    :class="{ 'pa-vars-anim': animateHsl }"
+    :style="cssVars"
+  >
     <!-- Loading or Profile -->
     <template v-if="isPending || profile">
       <div class="relative md:pt-5 sm:pt-0 flex md:flex-col min-h-screen transition">
-        <!-- Background accent (only when profile is ready) -->
+        <!-- Background accent -->
         <div
-          v-if="profile"
-          class="fixed top-0 left-0 inset-0 z-0 pointer-events-none"
-          :class="
-            cn(
-              '[--bg-size:200%_200%] [--bg-pos:-80%_60%]',
-              'md:[--bg-size:200%_200%] md:[--bg-pos:0%_-60%]',
-            )
-          "
-          :style="`background: radial-gradient(ellipse var(--bg-size) at var(--bg-pos), hsl(${paBase} / ${isPhone && isDark ? '0.3' : isDark ? '0.6' : isPhone ? '0.6' : '1'}) 0%, transparent 65%)`"
+          class="profile-bg fixed inset-0 z-0 pointer-events-none [--bg-size:200%_200%] [--bg-pos:-80%_60%] md:[--bg-pos:0%_-60%]"
+          :class="{ 'profile-bg-hsl-anim': animateHsl }"
+          :style="{ '--pa-a': bgAlpha }"
         />
 
         <!-- Sidebar -->
@@ -114,6 +136,7 @@ const paBase = computed(() => "var(--pa-h) var(--pa-s) var(--pa-l)");
           :profile
           :isOwner
           :paBase
+          :animateHsl
           :postCount="posts?.items.length"
         />
 
