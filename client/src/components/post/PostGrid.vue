@@ -249,13 +249,13 @@ function skeletonTransition(index: number) {
             <!-- Placeholder holds space while image fetches -->
             <div
               v-if="!imageLoaded[post.id]"
-              class="absolute inset-0 w-full h-full bg-neutral-200 dark:bg-neutral-800/80 animate-pulse"
+              class="absolute inset-0 size-full bg-neutral-200 dark:bg-neutral-800/80 animate-pulse"
             />
 
             <motion.img
               :src="thumb(post.coverImage?.imageUrl, width, TARGET_ROW_HEIGHT)"
               :alt="post.category.name"
-              class="w-full h-full object-cover transition-transform duration-300"
+              class="size-full object-cover transition-transform duration-300"
               :initial="{ opacity: 0 }"
               :animate="{ opacity: imageLoaded[post.id] ? 1 : 0 }"
               :transition="{ type: 'tween', duration: 0.3, ease: 'easeOut' }"

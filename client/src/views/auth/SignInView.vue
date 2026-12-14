@@ -56,18 +56,14 @@ onMounted(() => {
   <div class="grid grid-cols-[1.5fr_2fr] sm:grid-cols-1 items-start">
     <div class="relative h-screen w-full overflow-hidden sm:hidden dark:opacity-85">
       <!-- Placeholder -->
-      <img
-        :src="blurred"
-        alt=""
-        class="absolute inset-0 h-full w-full object-cover object-center"
-      />
+      <img :src="blurred" alt="" class="absolute inset-0 size-full object-cover object-center" />
 
       <!-- Real image -->
       <motion.img
         ref="imageRef"
         :src="image"
         alt=""
-        class="absolute inset-0 h-full w-full object-cover object-center"
+        class="absolute inset-0 size-full object-cover object-center"
         :initial="{ opacity: 0 }"
         :animate="{ opacity: loaded ? 1 : 0 }"
         :transition="{ type: 'tween', duration: 0.3, ease: 'easeOut' }"
