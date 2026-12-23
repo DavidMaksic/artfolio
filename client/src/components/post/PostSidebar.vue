@@ -4,10 +4,8 @@ import type { PostDetail } from "@artfolio/shared";
 import { useQuery, useMutation, useQueryClient, useInfiniteQuery } from "@tanstack/vue-query";
 import { useEventListener, useTextareaAutosize } from "@vueuse/core";
 import { computed, ref, useTemplateRef, watch } from "vue";
-import { formatDistanceToNow } from "date-fns";
 import { useEngagement } from "@/composables/useEngagement";
 import { useAuthStore } from "@/stores/auth.store";
-import { formatDate } from "@/lib/utils";
 import { useRouter } from "vue-router";
 import { nextTick } from "vue";
 import { motion } from "motion-v";
@@ -37,11 +35,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
-import TooltipProvider from "@/components/ui/tooltip/TooltipProvider.vue";
-import TooltipContent from "@/components/ui/tooltip/TooltipContent.vue";
-import TooltipTrigger from "@/components/ui/tooltip/TooltipTrigger.vue";
+import CustomTooltip from "@/components/CustomTooltip.vue";
 import PostOptions from "@/components/post/PostOptions.vue";
-import Tooltip from "@/components/ui/tooltip/Tooltip.vue";
 
 const props = defineProps<{
   post: PostDetail | undefined;
@@ -451,17 +446,7 @@ watch(
 
                       <p class="text-xs flex items-center gap-1.5 text-muted-foreground">
                         <span>•</span>
-
-                        <TooltipProvider :delayDuration="700">
-                          <Tooltip>
-                            <TooltipTrigger>{{
-                              formatDistanceToNow(comment.createdAt, { addSuffix: false })
-                            }}</TooltipTrigger>
-                            <TooltipContent :side-offset="2">
-                              <span>{{ formatDate(post.createdAt) }}</span>
-                            </TooltipContent>
-                          </Tooltip>
-                        </TooltipProvider>
+                        <CustomTooltip :createdAt="comment.createdAt" />
                       </p>
                     </div>
 
