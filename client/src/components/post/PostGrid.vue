@@ -191,6 +191,7 @@ const loopPeriod = computed(() => (totalSkeletons.value - 1) * FADE_IN + CYCLE);
 function skeletonTransition(index: number) {
   const delay = index * FADE_IN; // next one starts exactly when prev hits opacity 1
   const repeatDelay = Math.max(loopPeriod.value - delay - CYCLE, 0);
+
   return {
     duration: CYCLE,
     times: [0, FADE_IN / CYCLE, 1], // keyframe timing within the cycle

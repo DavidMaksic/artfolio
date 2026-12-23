@@ -21,16 +21,16 @@ const emit = defineEmits<{
 const imageLoaded = ref(false);
 const loadedImages = ref(new Set<string>());
 
+function markLoaded(id: string) {
+  loadedImages.value.add(id);
+}
+
 watch(
   () => props.post?.images[0]?.imageUrl,
   () => {
     imageLoaded.value = false;
   },
 );
-
-function markLoaded(id: string) {
-  loadedImages.value.add(id);
-}
 
 watch(
   () => props.post?.id,

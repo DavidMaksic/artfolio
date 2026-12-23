@@ -1,4 +1,3 @@
-div
 <script setup lang="ts">
 import type { PostDetail } from "@artfolio/shared";
 import { useQuery, useMutation, useQueryClient, useInfiniteQuery } from "@tanstack/vue-query";
@@ -37,6 +36,7 @@ import { Badge } from "@/components/ui/badge";
 
 import CustomTooltip from "@/components/CustomTooltip.vue";
 import PostOptions from "@/components/post/PostOptions.vue";
+import UserLink from "@/components/UserLink.vue";
 
 const props = defineProps<{
   post: PostDetail | undefined;
@@ -267,25 +267,14 @@ watch(
             :exit="{ opacity: 0 }"
             :transition="{ type: 'tween', duration: 0.1, ease: 'easeOut' }"
           >
-            <div
-              class="flex items-center gap-4 cursor-default group/profile w-fit"
-              @click="router.push({ name: 'profile', params: { username: post.profile.username } })"
-            >
-              <img
-                v-if="post.profile.profileImageUrl"
-                :src="post.profile.profileImageUrl"
-                class="size-20 rounded-full object-cover border dark:border-neutral-600 ring-1 ring-border group-hover/profile:opacity-80 transition-opacity"
-              />
-              <div v-else class="size-20 rounded-full bg-muted flex items-center justify-center">
-                <Icon icon="ph:user" class="text-muted-foreground text-3xl" />
-              </div>
+            <UserLink :user="post.profile" size="lg">
               <div>
                 <p class="text-xl font-semibold">
                   {{ post.profile.displayName ?? post.profile.username }}
                 </p>
                 <p class="text-sm text-muted-foreground">@{{ post.profile.username }}</p>
               </div>
-            </div>
+            </UserLink>
 
             <PostOptions :postId :isPostOwner @close="emit('close')" />
           </motion.div>
@@ -418,31 +407,11 @@ watch(
                 >
                   <div class="flex items-center justify-between gap-1.5">
                     <div class="flex items-center gap-1.5 cursor-default">
-                      <div
-                        class="flex items-center gap-2 group/comment"
-                        @click="
-                          router.push({
-                            name: 'profile',
-                            params: { username: comment.profile.username },
-                          })
-                        "
-                      >
-                        <img
-                          v-if="comment.profile.profileImageUrl"
-                          :src="comment.profile.profileImageUrl"
-                          class="size-8 rounded-full object-cover shrink-0 group-hover/comment:opacity-80 transition-opacity border"
-                        />
-                        <div
-                          v-else
-                          class="size-8 rounded-full bg-muted flex items-center justify-center shrink-0 group-hover/comment:opacity-80 transition-opacity"
-                        >
-                          <Icon icon="ph:user" class="text-muted-foreground text-sm" />
-                        </div>
-
+                      <UserLink :user="comment.profile" size="xs">
                         <span class="text-sm font-semibold">
                           {{ comment.profile.displayName ?? comment.profile.username }}
                         </span>
-                      </div>
+                      </UserLink>
 
                       <p class="text-xs flex items-center gap-1.5 text-muted-foreground">
                         <span>•</span>

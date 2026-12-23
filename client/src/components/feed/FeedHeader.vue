@@ -2,20 +2,18 @@
 import type { FeedItem } from "@artfolio/shared";
 import { useAuthStore } from "@/stores/auth.store";
 import { useFollow } from "@/composables/useFollow";
-import { useRouter } from "vue-router";
 import { computed } from "vue";
 import { Button } from "@/components/ui/button";
-import { Icon } from "@iconify/vue";
 
 import CustomTooltip from "@/components/CustomTooltip.vue";
 import PostOptions from "@/components/post/PostOptions.vue";
+import UserLink from "@/components/UserLink.vue";
 
 const props = defineProps<{
   post: FeedItem;
   suggested: boolean;
 }>();
 
-const router = useRouter();
 const auth = useAuthStore();
 const me = computed(() => auth.me);
 
@@ -35,26 +33,11 @@ const { following, toggleFollow } = useFollow(
   <!-- Author -->
   <div class="flex items-center justify-between gap-2 sm:px-2">
     <div class="flex items-center gap-1.5">
-      <div
-        class="flex items-center gap-1.5 cursor-default group"
-        @click="router.push({ name: 'profile', params: { username: post.profile.username } })"
-      >
-        <img
-          v-if="post.profile.profileImageUrl"
-          :src="post.profile.profileImageUrl"
-          class="size-9 rounded-full object-cover border group-hover:opacity-80 transition-opacity"
-          fetchPriority="high"
-        />
-        <div
-          v-else
-          class="size-9 rounded-full bg-secondary flex items-center justify-center border"
-        >
-          <Icon icon="ph:user" class="text-muted-foreground" />
-        </div>
+      <UserLink :user="post.profile" size="sm">
         <p class="truncate text-sm font-medium leading-tight min-w-0 ml-1">
           {{ post.profile.displayName ?? post.profile.username }}
         </p>
-      </div>
+      </UserLink>
 
       <p class="text-xs flex items-center gap-1.5 text-muted-foreground">
         <span>•</span>
