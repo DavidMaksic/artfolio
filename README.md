@@ -93,3 +93,11 @@ Users can edit their profile information, update profile image, or delete their 
 When posting new art, users can select multiple images (up to 10), add description, choose a category, and add tags.
 
 ![new post](https://davidmaksic.vercel.app/artfolio/artfolio-9.png)
+
+<br />
+
+## Credits
+
+Special thanks to <u>**[Jonas Schmedtmann](https://www.udemy.com/user/jonasschmedtmann/)**</u>; his work was an inspiration for most of my projects. If you are new at learning web development, check him out!
+
+<br />
