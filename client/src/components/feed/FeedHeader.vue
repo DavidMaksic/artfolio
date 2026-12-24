@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { FeedItem } from "@artfolio/shared";
-import { useAuthStore } from "@/stores/auth.store";
+import { useIsPostOwner } from "@/composables/useIsPostOwner";
 import { useFollow } from "@/composables/useFollow";
 import { computed } from "vue";
 import { Button } from "@/components/ui/button";
@@ -14,12 +14,7 @@ const props = defineProps<{
   suggested: boolean;
 }>();
 
-const auth = useAuthStore();
-const me = computed(() => auth.me);
-
-const isPostOwner = computed(
-  () => !!me.value && !!props.post && me.value.username === props.post.profile.username,
-);
+const isPostOwner = useIsPostOwner(() => props.post);
 
 const { following, toggleFollow } = useFollow(
   computed(() => ({
