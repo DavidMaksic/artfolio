@@ -2,7 +2,7 @@
 import { useAuthStore } from "@/stores/auth.store";
 import LatestDiscussions from "@/components/feed/LatestDiscussions.vue";
 import UserCardSkeleton from "@/components/skeletons/UserCardSkeleton.vue";
-import UserCard from "@/components/UserCard.vue";
+import UserCard from "@/components/user/UserCard.vue";
 
 const emit = defineEmits<{
   openPost: [postId: string, commentId: string];

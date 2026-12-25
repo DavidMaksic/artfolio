@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 
 import CustomTooltip from "@/components/CustomTooltip.vue";
 import PostOptions from "@/components/post/PostOptions.vue";
-import UserLink from "@/components/UserLink.vue";
+import UserLink from "@/components/user/UserLink.vue";
 
 const props = defineProps<{
   post: FeedItem;

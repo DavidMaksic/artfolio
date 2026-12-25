@@ -8,8 +8,8 @@ import { trpc } from "@/lib/trpc";
 
 import { Card, CardContent } from "@/components/ui/card";
 import CommentListSkeleton from "@/components/skeletons/CommentListSkeleton.vue";
-import CommentInput from "@/components/CommentInput.vue";
-import CommentItem from "@/components/CommentItem.vue";
+import CommentInput from "@/components/comments/CommentInput.vue";
+import CommentItem from "@/components/comments/CommentItem.vue";
 
 const props = defineProps<{
   post: PostDetail;

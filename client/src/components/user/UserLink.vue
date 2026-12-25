@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Profile } from "@artfolio/shared";
-import UserImage from "@/components/UserImage.vue";
+import UserImage from "@/components/user/UserImage.vue";
 
 const gaps = { xs: "gap-2", sm: "gap-1.5", md: "gap-3", lg: "gap-4" };
 

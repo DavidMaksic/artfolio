@@ -9,7 +9,7 @@ import { Icon } from "@iconify/vue";
 
 import { Button } from "@/components/ui/button";
 import PostOptions from "@/components/post/PostOptions.vue";
-import UserLink from "@/components/UserLink.vue";
+import UserLink from "@/components/user/UserLink.vue";
 
 const props = defineProps<{
   post: PostDetail;

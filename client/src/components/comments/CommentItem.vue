@@ -4,9 +4,9 @@ import { useMutation, useQueryClient } from "@tanstack/vue-query";
 import { Button } from "@/components/ui/button";
 import { trpc } from "@/lib/trpc";
 
-import CommentOptions from "@/components/CommentOptions.vue";
+import CommentOptions from "@/components/comments/CommentOptions.vue";
 import CustomTooltip from "@/components/CustomTooltip.vue";
-import UserLink from "@/components/UserLink.vue";
+import UserLink from "@/components/user/UserLink.vue";
 
 type CommentBase = Omit<Comment, "profile"> & {
   profile: Omit<Comment["profile"], "userIsFollowing">;

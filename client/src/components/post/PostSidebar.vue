@@ -6,7 +6,7 @@ import { watch } from "vue";
 
 import PostSidebarSkeleton from "@/components/skeletons/PostSidebarSkeleton.vue";
 import CategoryCard from "@/components/CategoryCard.vue";
-import CommentList from "@/components/CommentList.vue";
+import CommentList from "@/components/comments/CommentList.vue";
 import AuthorCard from "@/components/AuthorCard.vue";
 
 const props = defineProps<{
