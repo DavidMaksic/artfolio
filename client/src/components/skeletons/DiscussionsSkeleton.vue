@@ -2,7 +2,7 @@
 import { Skeleton } from "@/components/ui/skeleton";
 </script>
 
-<template v-if="isPending">
+<template>
   <div class="divide-y divide-subtle">
     <div v-for="n in 5" :key="n" class="flex items-center gap-2.5 py-3 px-3">
       <Skeleton class="size-10 rounded-full shrink-0 self-start" />
