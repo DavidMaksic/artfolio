@@ -3,6 +3,7 @@ import type { FeedItem } from "@artfolio/shared";
 import { computed, onMounted, ref, watch } from "vue";
 import { useCloudinaryUrl } from "@/composables/useCloudinaryUrl";
 import { useMediaQuery } from "@vueuse/core";
+import { Icon } from "@iconify/vue";
 
 const props = defineProps<{
   post: FeedItem;
