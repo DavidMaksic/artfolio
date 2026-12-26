@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Profile } from "@artfolio/shared";
 import { Icon } from "@iconify/vue";
-import UserImage from "@/components/UserImage.vue";
+import UserImage from "@/components/user/UserImage.vue";
 
 defineProps<{
   user: Pick<Profile, "username" | "displayName" | "profileImageUrl">;
