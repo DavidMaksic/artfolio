@@ -13,19 +13,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 
-import {
-  AlertDialog,
-  AlertDialogTitle,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogContent,
-  AlertDialogDescription,
-} from "@/components/ui/alert-dialog";
-
+import PostImageUploader from "@/components/PostImageUploader.vue";
 import CategoryCombobox from "@/components/CategoryCombobox.vue";
 import TagSuggestInput from "@/components/TagSuggestInput.vue";
+import ConfirmDialog from "@/components/ConfirmDialog.vue";
 
 const router = useRouter();
 const queryClient = useQueryClient();
@@ -45,7 +36,6 @@ const categoryId = ref("");
 const tags = ref<string[]>([]);
 const submitError = ref<string | null>(null);
 const categories = ref<{ id: string; name: string; slug: string }[]>([]);
-const dragFromIndex = ref<number | null>(null);
 
 const isDirty = computed(
   () =>
@@ -69,43 +59,6 @@ const { dialogOpen, confirmLeave } = useConfirmLeave({ isDirty, isSubmitting });
 
 onMounted(async () => {
   categories.value = await trpc.tag.getCategories.query();
-});
-
-function handleFileChange(e: Event) {
-  const input = e.target as HTMLInputElement;
-  if (!input.files) return;
-  addImages(Array.from(input.files));
-  input.value = "";
-}
-
-function handleDrop(e: DragEvent) {
-  e.preventDefault();
-  const files = Array.from(e.dataTransfer?.files ?? []).filter((f) => f.type.startsWith("image/"));
-  addImages(files);
-}
-
-function onDragStart(index: number) {
-  dragFromIndex.value = index;
-}
-
-function onDragOver(e: DragEvent, index: number) {
-  e.preventDefault();
-  if (dragFromIndex.value === null || dragFromIndex.value === index) return;
-  reorderImages(dragFromIndex.value, index);
-  dragFromIndex.value = index;
-}
-
-function onDragEnd() {
-  dragFromIndex.value = null;
-}
-
-// Grid layout based on image count
-const gridClass = computed(() => {
-  const count = images.value.length;
-  if (count === 1) return "grid-single";
-  if (count === 2) return "grid-two";
-  if (count === 3) return "grid-three";
-  return "grid-many";
 });
 
 function handleSubmit() {
@@ -143,99 +96,14 @@ function handleSubmit() {
     <Card class="mt-2 xs:py-5">
       <CardContent class="xs:px-5">
         <form class="space-y-5" @submit.prevent="handleSubmit">
-          <!-- Image Upload -->
-          <div class="space-y-2">
-            <Label>Images</Label>
-
-            <!-- Grid -->
-            <div v-if="images.length > 0" :class="['image-grid', gridClass]">
-              <div
-                v-for="(image, index) in images"
-                :key="image.preview"
-                class="image-cell transition duration"
-                :class="{
-                  'image-cell--large': gridClass === 'grid-three' && index === 0,
-                  'opacity-50 cursor-not-allowed!': isSubmitting,
-                  group: !isSubmitting,
-                }"
-                :draggable="!isSubmitting"
-                @dragstart="!isSubmitting && onDragStart(index)"
-                @dragover="!isSubmitting && onDragOver($event, index)"
-                @dragend="!isSubmitting && onDragEnd()"
-              >
-                <img :src="image.preview" class="size-full object-cover" />
-
-                <!-- Hover overlay -->
-                <div
-                  class="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                  :style="{
-                    background:
-                      'radial-gradient(ellipse at top right, hsl(0 0% 40% / 0.1) 0%, hsl(0 0% 0% / 0.25) 100%)',
-                  }"
-                >
-                  <Icon icon="ph:arrows-out-cardinal" class="text-white text-2xl" />
-                </div>
-
-                <!-- Remove button -->
-                <button
-                  type="button"
-                  class="absolute top-1.5 right-1.5 bg-neutral-400/50 hover:bg-neutral-400/80 rounded-full p-1 transition z-10 disabled:pointer-events-none backdrop-blur-2xl"
-                  :disabled="isSubmitting"
-                  @click.stop="removeImage(index)"
-                >
-                  <Icon
-                    icon="ph:x-bold"
-                    :class="['text-white', images.length > 1 ? 'text-lg' : 'text-xl']"
-                  />
-                </button>
-              </div>
-            </div>
-
-            <!-- Drop zone -->
-            <div
-              :class="[
-                'border-2 border-dashed rounded-lg text-center transition duration-200',
-                isSubmitting
-                  ? 'opacity-50 cursor-not-allowed'
-                  : 'cursor-default dark:border-neutral-700/80 hover:border-neutral-400/60 dark:hover:border-neutral-600/60 hover:bg-neutral-100 dark:hover:bg-input/30',
-                images.length > 0 ? 'py-3' : 'py-24 sm:py-14',
-              ]"
-              @dragover.prevent
-              @drop="!isSubmitting && handleDrop($event)"
-              @click="!isSubmitting && ($refs.fileInput as HTMLInputElement).click()"
-            >
-              <Icon
-                icon="ph:image-square-duotone"
-                :class="[
-                  'mx-auto text-muted-foreground mb-1',
-                  images.length > 0 ? 'text-2xl' : 'text-4xl',
-                ]"
-              />
-              <p class="text-sm text-muted-foreground">
-                {{ images.length > 0 ? "Add more images" : "Drag and drop or click to upload" }}
-              </p>
-              <p v-if="images.length === 0" class="text-xs text-muted-foreground mt-1">
-                Up to 10 images
-              </p>
-              <input
-                ref="fileInput"
-                type="file"
-                accept="image/*"
-                multiple
-                class="hidden"
-                @change="handleFileChange"
-              />
-            </div>
-
-            <p
-              v-if="uploadError"
-              role="alert"
-              class="text-sm text-destructive flex items-center gap-1.5"
-            >
-              <Icon icon="ph:warning-circle" />
-              {{ uploadError }}
-            </p>
-          </div>
+          <PostImageUploader
+            :images="images"
+            :error="uploadError"
+            :disabled="isSubmitting"
+            @add="addImages"
+            @remove="removeImage"
+            @reorder="reorderImages"
+          />
 
           <!-- Description -->
           <div class="relative space-y-1.5">
@@ -299,70 +167,12 @@ function handleSubmit() {
     </Card>
   </div>
 
-  <AlertDialog v-model:open="dialogOpen">
-    <AlertDialogContent>
-      <AlertDialogHeader>
-        <AlertDialogTitle>Discard your post?</AlertDialogTitle>
-        <AlertDialogDescription>
-          You haven't published this post yet. If you leave, it will be lost.
-        </AlertDialogDescription>
-      </AlertDialogHeader>
-      <AlertDialogFooter>
-        <AlertDialogCancel>Keep editing</AlertDialogCancel>
-        <AlertDialogAction variant="destructive" @click="confirmLeave">
-          Discard post
-        </AlertDialogAction>
-      </AlertDialogFooter>
-    </AlertDialogContent>
-  </AlertDialog>
+  <ConfirmDialog
+    v-model:open="dialogOpen"
+    title="Discard your post?"
+    description="You haven't published this post yet. If you leave, it will be lost."
+    cancel-label="Keep editing"
+    confirm-label="Discard post"
+    @confirm="confirmLeave"
+  />
 </template>
-
-<style scoped>
-.image-grid {
-  display: grid;
-  overflow: hidden;
-  gap: 4px;
-}
-
-.grid-single {
-  grid-template-columns: 1fr;
-}
-
-.grid-two {
-  grid-template-columns: 1fr 1fr;
-  aspect-ratio: 3 / 2;
-}
-
-.grid-three {
-  grid-template-columns: 1fr 1fr;
-  grid-template-rows: 1fr 1fr;
-  aspect-ratio: 3 / 2;
-}
-
-.grid-many {
-  grid-template-columns: 1fr 1fr;
-}
-
-.grid-many .image-cell {
-  aspect-ratio: 1 / 1;
-}
-
-.image-cell {
-  position: relative;
-  overflow: hidden;
-  cursor: grab;
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
-  max-height: 40rem;
-
-  @media (max-width: 450px) {
-    max-height: 30rem;
-  }
-}
-.image-cell:active {
-  cursor: grabbing;
-}
-.grid-three .image-cell--large {
-  grid-row: 1 / 3;
-}
-</style>

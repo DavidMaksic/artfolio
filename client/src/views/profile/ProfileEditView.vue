@@ -9,19 +9,6 @@ import { useRouter } from "vue-router";
 import { Icon } from "@iconify/vue";
 import { trpc } from "@/lib/trpc";
 
-import {
-  AlertDialog,
-  AlertDialogTitle,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTrigger,
-  AlertDialogContent,
-  AlertDialogDescription,
-} from "@/components/ui/alert-dialog";
-
-import ProfileImageUpload from "@/components/profile/ProfileImageUpload.vue";
 import { Card, CardContent } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -29,6 +16,9 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+
+import ProfileImageUpload from "@/components/profile/ProfileImageUpload.vue";
+import ConfirmDialog from "@/components/ConfirmDialog.vue";
 
 const router = useRouter();
 const queryClient = useQueryClient();
@@ -365,8 +355,14 @@ function onSubmit(e: SubmitEvent) {
                   Permanently removes your profile and all posts.
                 </p>
               </div>
-              <AlertDialog>
-                <AlertDialogTrigger as-child>
+
+              <ConfirmDialog
+                title="Delete your account?"
+                description="This will permanently remove your profile, all your posts, and their images. This action cannot be undone."
+                confirm-label="Yes, delete everything"
+                @confirm="auth.deleteAccount()"
+              >
+                <template #trigger>
                   <Button
                     variant="destructive"
                     size="sm"
@@ -375,48 +371,21 @@ function onSubmit(e: SubmitEvent) {
                   >
                     Delete
                   </Button>
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>Delete your account?</AlertDialogTitle>
-                    <AlertDialogDescription>
-                      This will permanently remove your profile, all your posts, and their images.
-                      This action cannot be undone.
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <AlertDialogCancel>Cancel</AlertDialogCancel>
-                    <AlertDialogAction variant="destructive" @click="auth.deleteAccount()">
-                      Yes, delete everything
-                    </AlertDialogAction>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
+                </template>
+              </ConfirmDialog>
             </div>
           </div>
         </CardContent>
       </Card>
 
-      <AlertDialog v-model:open="dialogOpen">
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Discard your changes?</AlertDialogTitle>
-            <AlertDialogDescription>
-              You have unsaved changes to your profile. If you leave now, they will be lost.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Keep editing</AlertDialogCancel>
-            <AlertDialogAction
-              variant="destructive"
-              class="from-red-700/70 to-red-700/70 hover:from-red-700/80 hover:to-red-700/80"
-              @click="confirmLeave"
-            >
-              Discard changes
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        v-model:open="dialogOpen"
+        title="Discard your changes?"
+        description="You have unsaved changes to your profile. If you leave now, they will be lost."
+        cancel-label="Keep editing"
+        confirm-label="Discard changes"
+        @confirm="confirmLeave"
+      />
     </template>
   </div>
 </template>

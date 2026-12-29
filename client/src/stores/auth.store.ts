@@ -13,7 +13,7 @@ const sessionQuery = {
   staleTime: STALE_TIME,
 } as const;
 
-const meQuery = {
+export const meQuery = {
   queryKey: ["me"],
   queryFn: () => trpc.profile.getMe.query(),
   staleTime: STALE_TIME,
