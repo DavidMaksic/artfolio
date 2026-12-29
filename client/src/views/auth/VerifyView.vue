@@ -2,6 +2,7 @@
 import { ref, onMounted, computed } from "vue";
 import { useRouter, useRoute } from "vue-router";
 import { REGEXP_ONLY_DIGITS } from "vue-input-otp";
+import { useIntervalFn } from "@vueuse/core";
 import { useAuthStore } from "@/stores/auth.store";
 import { otpSchema } from "@artfolio/shared";
 
@@ -19,7 +20,6 @@ const email = computed(() => (route.query.email as string) ?? "");
 const autoCode = computed(() => route.query.code as string | undefined);
 
 const otp = ref("");
-const isLoading = ref(false);
 const error = ref<string | null>(null);
 const resendCooldown = ref(0);
 
@@ -35,27 +35,35 @@ onMounted(async () => {
   }
 });
 
-async function verify(code: string) {
-  const parsed = otpSchema.safeParse(code);
-  if (!parsed.success) {
-    error.value = "Please enter a valid 6-digit code";
-    return;
-  }
+const { pause, resume } = useIntervalFn(
+  () => {
+    if (--resendCooldown.value <= 0) pause();
+  },
+  1000,
+  { immediate: false },
+);
 
-  isLoading.value = true;
-  error.value = null;
-
-  try {
-    await auth.verifyOtp(email.value, parsed.data);
-    const redirect = (route.query.redirect as string) ?? "/";
-    await router.replace(redirect);
-  } catch (err) {
-    error.value = err instanceof Error ? err.message : "Invalid or expired code";
-    otp.value = "";
-  } finally {
-    isLoading.value = false;
-  }
+function startCooldown() {
+  resendCooldown.value = 60;
+  resume();
 }
+
+const isAutoVerifying = ref(!!autoCode.value);
+
+const { mutate: verify, isPending: isVerifying } = useMutation({
+  mutationFn: async (code: string) => {
+    const parsed = otpSchema.safeParse(code);
+    if (!parsed.success) throw new Error("Please enter a valid 6-digit code");
+    return auth.verifyOtp(email.value, parsed.data);
+  },
+  onMutate: () => (error.value = null),
+  onSuccess: () => void router.replace((route.query.redirect as string) ?? "/"),
+  onError: (err) => {
+    error.value = err.message || "Invalid or expired code";
+    otp.value = "";
+    isAutoVerifying.value = false;
+  },
+});
 
 // Auto-submit when all 6 digits are entered
 function onOtpComplete(value: string) {
@@ -65,11 +73,8 @@ function onOtpComplete(value: string) {
 const { mutate: resendCode, isPending } = useMutation({
   mutationFn: () => auth.requestOtp(email.value),
   onSuccess: () => {
-    resendCooldown.value = 60;
-    const interval = setInterval(() => {
-      resendCooldown.value--;
-      if (resendCooldown.value <= 0) clearInterval(interval);
-    }, 1000);
+    error.value = null;
+    startCooldown();
   },
   onError: () => {
     error.value = "Failed to resend code";
@@ -81,7 +86,7 @@ const { mutate: resendCode, isPending } = useMutation({
   <div
     class="min-h-[85vh] flex flex-col items-center justify-center bg-background gap-3 px-4 sm:px-3 transition-colors"
   >
-    <Card v-if="!autoCode" class="w-full max-w-sm shadow-2xl">
+    <Card v-if="!isAutoVerifying" class="w-full max-w-sm shadow-2xl">
       <CardHeader class="space-y-1">
         <CardTitle class="text-xl">Check your email</CardTitle>
         <CardDescription class="flex-col">
@@ -92,7 +97,7 @@ const { mutate: resendCode, isPending } = useMutation({
 
       <CardContent class="space-y-4">
         <!-- OTP input -->
-        <div class="flex justify-center" :class="{ 'opacity-50 pointer-events-none': isLoading }">
+        <div class="flex justify-center" :class="{ 'opacity-50 pointer-events-none': isVerifying }">
           <InputOTP
             v-model="otp"
             :maxlength="6"
@@ -113,7 +118,7 @@ const { mutate: resendCode, isPending } = useMutation({
         </p>
 
         <!-- Loading -->
-        <p v-if="isLoading" class="text-sm text-muted-foreground flex items-center gap-1.5">
+        <p v-if="isVerifying" class="text-sm text-muted-foreground flex items-center gap-1.5">
           <Icon icon="ph:spinner" class="text-base animate-spin shrink-0" aria-hidden="true" />
           Verifying…
         </p>
