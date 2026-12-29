@@ -37,7 +37,8 @@ const profileReady = computed(
       <!-- Left side -->
       <div class="flex items-center gap-2 sm:hidden">
         <!-- Logo -->
-        <button
+        <RouterLink
+          :to="{ name: 'home' }"
           :class="
             cn(
               'font-logo font-bold text-xl tracking-tight hover:opacity-70 dark:hover:opacity-80 md:hidden transition pl-px',
@@ -45,10 +46,9 @@ const profileReady = computed(
               isProfile && 'from-neutral-600 to-neutral-600',
             )
           "
-          @click="router.push({ name: 'home' })"
         >
           Artfolio
-        </button>
+        </RouterLink>
 
         <span
           class="text-xl ml-5 mr-3 text-neutral-400 dark:text-neutral-500 font-extralight select-none md:hidden"
@@ -77,7 +77,8 @@ const profileReady = computed(
       </div>
 
       <!-- Logo -->
-      <button
+      <RouterLink
+        :to="{ name: 'home' }"
         :class="
           cn(
             'sm:justify-self-start sm:pl-1.5 font-logo font-bold text-2xl tracking-tight transition hidden md:block',
@@ -85,10 +86,9 @@ const profileReady = computed(
             isProfile && 'from-neutral-700 to-neutral-700',
           )
         "
-        @click="router.push({ name: 'home' })"
       >
         Artfolio
-      </button>
+      </RouterLink>
 
       <!-- Right side -->
       <div class="flex items-center gap-1 md:justify-self-end">

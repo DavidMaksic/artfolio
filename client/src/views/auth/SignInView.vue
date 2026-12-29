@@ -5,7 +5,6 @@ import { sendOtpSchema } from "@artfolio/shared";
 import { useAuthStore } from "@/stores/auth.store";
 import { useMutation } from "@tanstack/vue-query";
 import { useRouter } from "vue-router";
-import { motion } from "motion-v";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
@@ -59,32 +58,29 @@ onMounted(() => {
       <img :src="blurred" alt="" class="absolute inset-0 size-full object-cover object-center" />
 
       <!-- Real image -->
-      <motion.img
+      <img
         ref="imageRef"
         :src="image"
-        alt=""
-        class="absolute inset-0 size-full object-cover object-center"
-        :initial="{ opacity: 0 }"
-        :animate="{ opacity: loaded ? 1 : 0 }"
-        :transition="{ type: 'tween', duration: 0.3, ease: 'easeOut' }"
+        class="absolute inset-0 size-full object-cover object-center transition-opacity duration-300 ease-out"
+        :class="loaded ? 'opacity-100' : 'opacity-0'"
         @load="loaded = true"
       />
-    </div>
 
-    <span class="absolute left-0 bottom-0 px-3 py-2 text-sm text-neutral-400"
-      >Art by Lane Brown</span
-    >
+      <span class="absolute left-0 bottom-0 px-3 py-2 text-sm text-neutral-400"
+        >Art by Lane Brown</span
+      >
+    </div>
 
     <div
       class="h-screen flex flex-col items-center justify-center bg-background gap-3 px-4 sm:px-3 md:-translate-y-5"
     >
       <!-- Logo -->
-      <button
+      <RouterLink
+        :to="{ name: 'home' }"
         class="font-logo font-bold text-2xl tracking-tight transition-opacity hover:opacity-70 bg-linear-to-r from-blue-accent-700 to-red-accent-500 dark:from-white sm:dark:from-white/80 dark:to-white sm:dark:to-white/80 styled-text"
-        @click="router.push({ name: 'home' })"
       >
         Artfolio
-      </button>
+      </RouterLink>
 
       <Card class="w-full max-w-sm shadow-2xl">
         <CardHeader class="pb-3 mr-3">

@@ -203,6 +203,10 @@
   body {
     @apply bg-background text-foreground font-sans;
   }
+
+  a {
+    @apply cursor-default;
+  }
 }
 
 @layer components {

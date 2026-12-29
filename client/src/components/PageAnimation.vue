@@ -8,7 +8,6 @@ import { motion } from "motion-v";
       :key="route.path"
       :initial="{ opacity: 0 }"
       :animate="{ opacity: 1 }"
-      :exit="{ opacity: 0 }"
       :transition="{ type: 'tween', duration: 0.1, ease: 'easeOut' }"
     >
       <component :is="Component" />

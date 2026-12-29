@@ -3,22 +3,19 @@ import { computed, useTemplateRef, watch } from "vue";
 import { useMutation, useQueryClient } from "@tanstack/vue-query";
 import { useTextareaAutosize } from "@vueuse/core";
 import { useAuthStore } from "@/stores/auth.store";
-import { useRouter } from "vue-router";
+import { Button } from "@/components/ui/button";
 import { motion } from "motion-v";
 import { Icon } from "@iconify/vue";
 import { trpc } from "@/lib/trpc";
-import { Button } from "@/components/ui/button";
 
 const props = defineProps<{
   postId: string;
   focusComment?: boolean;
 }>();
 
-const router = useRouter();
-const queryClient = useQueryClient();
-
 const auth = useAuthStore();
 const me = computed(() => auth.me);
+const queryClient = useQueryClient();
 
 const commentBody = defineModel<string>("commentBody", { default: "" });
 const commentInput = useTemplateRef<HTMLTextAreaElement>("commentInput");
@@ -98,13 +95,17 @@ function submitComment() {
 
   <motion.div
     v-else
-    class="border-t border-border dark:border-neutral-600/70 p-4 text-sm text-muted-foreground text-center hover:text-foreground"
-    @click="router.push({ name: 'sign-in' })"
+    class="border-t border-border dark:border-neutral-600/70"
     :initial="{ opacity: 0 }"
     :animate="{ opacity: 1 }"
     :exit="{ opacity: 0 }"
     :transition="{ type: 'tween', duration: 0.1, ease: 'easeOut' }"
   >
-    <span class="cursor-default transition-colors"> Sign in to comment </span>
+    <RouterLink
+      :to="{ name: 'sign-in' }"
+      class="block p-4 text-sm text-center text-muted-foreground transition-colors hover:text-foreground"
+    >
+      Sign in to comment
+    </RouterLink>
   </motion.div>
 </template>
