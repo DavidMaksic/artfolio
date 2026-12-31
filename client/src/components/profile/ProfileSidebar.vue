@@ -5,9 +5,7 @@ import { useQueryClient } from "@tanstack/vue-query";
 import { useMediaQuery } from "@vueuse/core";
 import { useAuthStore } from "@/stores/auth.store";
 import { useFollow } from "@/composables/useFollow";
-import { useRouter } from "vue-router";
 import { Icon } from "@iconify/vue";
-import { cn } from "@/lib/utils";
 
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -22,7 +20,6 @@ const props = defineProps<{
   postCount: number | undefined;
 }>();
 
-const router = useRouter();
 const queryClient = useQueryClient();
 const isPhone = useMediaQuery("(min-width: 768px)");
 const followerCount = ref(props.profile.followerCount);
@@ -55,7 +52,7 @@ const { following, toggleFollow, isFollowPending } = useFollow(
 <template>
   <aside
     class="w-76 lg:w-62 bg-white/80 dark:bg-neutral-600/40 shrink-0 h-[calc(100vh-7.2rem)] mt-5 md:mt-2 sm:mt-4.5 ml-5 lg:px-6 flex flex-col items-center sticky top-10 text-center gap-4 justify-center rounded-2xl transition-colors md:relative md:top-auto md:w-[60%] sm:w-3/4 xs:w-[94%] md:h-auto md:mx-auto md:rounded-2xl md:px-6 md:py-5 md:grid md:grid-cols-[auto_1fr] md:justify-start md:justify-items-start md:items-center md:text-left md:gap-x-8 sm:gap-x-6 md:gap-y-3 md:mb-2"
-    :class="cn(!isOwner ? 'px-8' : 'px-6')"
+    :class="isOwner ? 'px-6' : 'px-8'"
   >
     <!-- Profile image (spans name + stats rows on mobile) -->
     <img
@@ -149,25 +146,21 @@ const { following, toggleFollow, isFollowPending } = useFollow(
     <!-- Actions -->
     <div
       class="gap-2 w-full pt-2 md:col-span-2 md:flex-row md:pt-0"
-      :class="cn(!isOwner ? 'flex' : 'grid grid-cols-2 md:grid-cols-[1fr_1fr_auto]')"
+      :class="!isOwner ? 'flex' : 'grid grid-cols-2 md:grid-cols-[1fr_1fr_auto]'"
     >
       <!-- Owner actions -->
       <template v-if="isOwner">
-        <Button
-          variant="outline"
-          class="w-full pa-btn md:flex-1"
-          @click="router.push({ name: 'post-create' })"
-        >
-          <Icon icon="ph:plus" />
-          New post
+        <Button as-child variant="outline" class="w-full pa-btn md:flex-1">
+          <RouterLink :to="{ name: 'post-create' }">
+            <Icon icon="ph:plus" />
+            New post
+          </RouterLink>
         </Button>
-        <Button
-          variant="outline"
-          class="w-full pa-btn md:flex-1"
-          @click="router.push({ name: 'profile-edit' })"
-        >
-          <Icon icon="ph:pencil-simple" />
-          Edit profile
+        <Button as-child variant="outline" class="w-full pa-btn md:flex-1">
+          <RouterLink :to="{ name: 'profile-edit' }">
+            <Icon icon="ph:pencil-simple" />
+            Edit profile
+          </RouterLink>
         </Button>
         <Button
           variant="outline"
