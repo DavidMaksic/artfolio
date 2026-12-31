@@ -17,6 +17,7 @@ import PostImageUploader from "@/components/PostImageUploader.vue";
 import CategoryCombobox from "@/components/CategoryCombobox.vue";
 import TagSuggestInput from "@/components/TagSuggestInput.vue";
 import ConfirmDialog from "@/components/ConfirmDialog.vue";
+import PageHeader from "@/components/PageHeader.vue";
 
 const router = useRouter();
 const queryClient = useQueryClient();
@@ -86,12 +87,7 @@ function handleSubmit() {
   <div
     class="min-h-screen pt-4 sm:pt-2.5 pb-20 flex flex-col bg-background transition-colors gap-4 sm:gap-2 px-8 xs:px-3 max-w-xl mx-auto"
   >
-    <div class="flex items-center gap-2 sm:hidden">
-      <Button variant="ghost" size="icon" @click="router.back()">
-        <Icon icon="ph:arrow-left" class="size-5 mt-0.5" />
-      </Button>
-      <h1 class="text-xl font-bold">New Post</h1>
-    </div>
+    <PageHeader title="New post" />
 
     <Card class="mt-2 xs:py-5">
       <CardContent class="xs:px-5">

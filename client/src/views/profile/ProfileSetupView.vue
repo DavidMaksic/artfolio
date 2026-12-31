@@ -36,34 +36,38 @@ const isStep1Valid = computed(
 
 const { mutate, isPending } = useMutation({
   mutationFn: (input: UpdateProfileInput) => trpc.profile.update.mutate(input),
-  onSuccess: () => {
-    queryClient.invalidateQueries({ queryKey: ["me"] });
+  onSuccess: async () => {
+    await queryClient.invalidateQueries({ queryKey: ["me"] });
     router.push({ name: "home" });
   },
   onError: (err) => (error.value = extractTrpcError(err)),
 });
 
-async function redirect() {
-  await trpc.profile.update.mutate({
-    username: username.value,
-    displayName: displayName.value,
-    profileSetupCompleted: true,
-  });
-  queryClient.invalidateQueries({ queryKey: ["me"] });
-  router.push({ name: "home" });
-}
+const progressGradients = [
+  "linear-gradient(to right, var(--color-blue-accent-700), var(--color-red-accent-500))",
+  "linear-gradient(to right, var(--color-red-accent-500), var(--color-red-accent-300))",
+];
+
+const secondaryClass =
+  "flex-1 text-muted-foreground hover:text-neutral-700 dark:hover:bg-neutral-700/40 dark:hover:text-neutral-300";
+
+const baseInput = () => ({
+  username: username.value.trim(),
+  displayName: displayName.value.trim(),
+  profileSetupCompleted: true,
+});
+
+const skip = () => mutate(baseInput());
 
 function onSubmit() {
   if (step.value === 1) return (step.value = 2);
 
   mutate({
-    username: username.value,
-    displayName: displayName.value,
+    ...baseInput(),
     bio: bio.value || undefined,
     location: location.value || undefined,
     website: website.value || undefined,
     availableForCommissions: availableForCommissions.value,
-    profileSetupCompleted: true,
   });
 }
 </script>
@@ -72,35 +76,18 @@ function onSubmit() {
   <div
     class="min-h-[85vh] flex flex-col items-center justify-center bg-background gap-3 px-4 sm:px-3 xs:pb-20 sm:mt-4 transition-colors"
   >
-    <Card :class="`w-full max-w-md shadow-2xl xs:py-5 ${step === 2 && 'sm:pb-3 xs:pb-2'}`">
+    <Card :class="['w-full max-w-md shadow-2xl xs:py-5', step === 2 && 'sm:pb-3 xs:pb-2']">
       <CardHeader class="pb-2 xs:px-5">
         <!-- Step indicator -->
         <div class="flex items-center gap-2 mb-4">
-          <!-- step 1: gradient starts at full color (left half) -->
           <div
+            v-for="(background, i) in progressGradients"
+            :key="i"
             class="relative h-1.5 flex-1 rounded-full overflow-hidden bg-neutral-200/50 dark:bg-neutral-700/35 transition-colors"
           >
             <div
               class="absolute inset-0 transition-all duration-500"
-              :style="{
-                background:
-                  'linear-gradient(to right, var(--color-blue-accent-700), var(--color-red-accent-500))',
-                transform: step >= 1 ? 'translateX(0)' : 'translateX(-100%)',
-              }"
-            />
-          </div>
-
-          <!-- step 2: gradient continues (right half) -->
-          <div
-            class="relative h-1.5 flex-1 rounded-full overflow-hidden bg-neutral-200/50 dark:bg-neutral-700/35 transition-colors"
-          >
-            <div
-              class="absolute inset-0 transition-all duration-500"
-              :style="{
-                background:
-                  'linear-gradient(to right, var(--color-red-accent-500), var(--color-red-accent-300))',
-                transform: step >= 2 ? 'translateX(0)' : 'translateX(-100%)',
-              }"
+              :style="{ background, transform: step > i ? 'translateX(0)' : 'translateX(-100%)' }"
             />
           </div>
         </div>
@@ -248,34 +235,27 @@ function onSubmit() {
               {{ step === 1 ? "Continue" : isPending ? "Saving..." : "Finish setup" }}
             </Button>
 
-            <div class="flex items-center gap-2">
+            <div v-if="step === 2" class="flex items-center gap-2">
               <Button
-                v-if="step === 2"
                 type="button"
                 variant="ghost"
-                class="flex-1 text-muted-foreground hover:text-neutral-700 dark:hover:bg-neutral-700/40 dark:hover:text-neutral-300 group"
+                :class="secondaryClass"
                 :disabled="isPending"
                 @click="step = 1"
               >
-                <Icon
-                  icon="ph:arrow-left"
-                  class="mr-1 group-hover:text-neutral-700 dark:group-hover:text-neutral-300 group transition-colors"
-                />
+                <Icon icon="ph:arrow-left" class="mr-1" />
                 Back
               </Button>
 
               <Button
-                v-if="step === 2"
                 type="button"
                 variant="ghost"
-                class="flex-1 text-muted-foreground hover:text-neutral-700 dark:hover:bg-neutral-700/40 dark:hover:text-neutral-300 group"
-                @click="redirect"
+                :class="secondaryClass"
+                :disabled="isPending"
+                @click="skip"
               >
                 Skip for now
-                <Icon
-                  icon="ph:arrow-right"
-                  class="ml-1 group-hover:text-neutral-700 dark:group-hover:text-neutral-300 group transition-colors"
-                />
+                <Icon icon="ph:arrow-right" class="ml-1" />
               </Button>
             </div>
           </div>

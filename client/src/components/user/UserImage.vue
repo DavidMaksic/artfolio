@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { Icon } from "@iconify/vue";
+
 const sizes = {
   xs: { box: "size-8", icon: "text-sm" },
   sm: { box: "size-9", icon: "" },

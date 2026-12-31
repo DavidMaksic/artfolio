@@ -27,3 +27,16 @@ export function relativeLuminance(h: number, s: number, l: number) {
 
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
+
+export function lightnessForLuminance(h: number, s: number, target: number) {
+  let lo = 0,
+    hi = 100;
+
+  for (let i = 0; i < 12; i++) {
+    const mid = (lo + hi) / 2;
+    if (relativeLuminance(h, s, mid) < target) lo = mid;
+    else hi = mid;
+  }
+
+  return (lo + hi) / 2;
+}

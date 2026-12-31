@@ -20,6 +20,7 @@ import PostEditSkeleton from "@/components/post/PostEditSkeleton.vue";
 import PostImagePicker from "@/components/post/PostImagePicker.vue";
 import TagSuggestInput from "@/components/TagSuggestInput.vue";
 import ConfirmDialog from "@/components/ConfirmDialog.vue";
+import PageHeader from "@/components/PageHeader.vue";
 
 const route = useRoute();
 const router = useRouter();
@@ -81,12 +82,7 @@ function handleSubmit() {
   <div
     class="min-h-screen pt-4 sm:pt-2.5 pb-20 flex flex-col bg-background gap-4 sm:gap-2 px-8 xs:px-3 max-w-xl mx-auto transition-colors"
   >
-    <div class="flex items-center gap-2 sm:hidden">
-      <Button variant="ghost" size="icon" @click="router.back()">
-        <Icon icon="ph:arrow-left" class="size-5 mt-0.5" />
-      </Button>
-      <h1 class="text-xl font-bold">Edit Post</h1>
-    </div>
+    <PageHeader title="Edit post" />
 
     <!-- Error -->
     <div v-if="!isReady && isError" class="flex flex-col items-center gap-3 text-center py-24">
