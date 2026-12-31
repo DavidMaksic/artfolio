@@ -5,11 +5,13 @@ import { useQueryClient } from "@tanstack/vue-query";
 import { useMediaQuery } from "@vueuse/core";
 import { useAuthStore } from "@/stores/auth.store";
 import { useFollow } from "@/composables/useFollow";
+import { useRouter } from "vue-router";
 import { Icon } from "@iconify/vue";
 
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
+const router = useRouter();
 const auth = useAuthStore();
 
 const props = defineProps<{
@@ -150,17 +152,21 @@ const { following, toggleFollow, isFollowPending } = useFollow(
     >
       <!-- Owner actions -->
       <template v-if="isOwner">
-        <Button as-child variant="outline" class="w-full pa-btn md:flex-1">
-          <RouterLink :to="{ name: 'post-create' }">
-            <Icon icon="ph:plus" />
-            New post
-          </RouterLink>
+        <Button
+          variant="outline"
+          class="w-full pa-btn md:flex-1"
+          @click="router.push({ name: 'post-create' })"
+        >
+          <Icon icon="ph:plus" />
+          New post
         </Button>
-        <Button as-child variant="outline" class="w-full pa-btn md:flex-1">
-          <RouterLink :to="{ name: 'profile-edit' }">
-            <Icon icon="ph:pencil-simple" />
-            Edit profile
-          </RouterLink>
+        <Button
+          variant="outline"
+          class="w-full pa-btn md:flex-1"
+          @click="router.push({ name: 'profile-edit' })"
+        >
+          <Icon icon="ph:pencil-simple" />
+          Edit profile
         </Button>
         <Button
           variant="outline"
