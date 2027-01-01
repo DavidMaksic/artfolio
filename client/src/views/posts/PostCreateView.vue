@@ -1,10 +1,13 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from "vue";
+import { clientPostSchema, type LocalImageInput } from "@/schemas/create-post.schema";
+import { ref, computed, onMounted, watch } from "vue";
+import { toStandardTypedSchema } from "@/lib/standard-typed-schema";
 import { usePostImageUpload } from "@/composables/usePostImageUpload";
 import { useConfirmLeave } from "@/composables/useConfirmLeave";
 import { useQueryClient } from "@tanstack/vue-query";
 import { useFeedStore } from "@/stores/feed.store";
 import { useRouter } from "vue-router";
+import { useForm } from "vee-validate";
 import { Icon } from "@iconify/vue";
 import { trpc } from "@/lib/trpc";
 
@@ -18,6 +21,7 @@ import CategoryCombobox from "@/components/CategoryCombobox.vue";
 import TagSuggestInput from "@/components/TagSuggestInput.vue";
 import ConfirmDialog from "@/components/ConfirmDialog.vue";
 import PageHeader from "@/components/PageHeader.vue";
+import FormError from "@/components/FormError.vue";
 
 const router = useRouter();
 const queryClient = useQueryClient();
@@ -32,26 +36,39 @@ const {
   reset,
 } = usePostImageUpload();
 
-const description = ref("");
-const categoryId = ref("");
-const tags = ref<string[]>([]);
-const submitError = ref<string | null>(null);
+const { defineField, setFieldValue, handleSubmit, submitCount, resetForm, errors } = useForm({
+  validationSchema: toStandardTypedSchema(clientPostSchema),
+  initialValues: {
+    description: "",
+    categoryId: "",
+    tags: [] as string[],
+    images: [] as LocalImageInput[],
+  },
+});
+
+const [description] = defineField("description");
+const [categoryId] = defineField("categoryId", { validateOnModelUpdate: true });
+const [tags] = defineField("tags");
+
 const categories = ref<{ id: string; name: string; slug: string }[]>([]);
+watch(images, (val) => setFieldValue("images", val, false), { deep: true });
+
+const showError = (key: keyof typeof errors.value) =>
+  submitCount.value > 0 ? errors.value[key] : undefined;
+const imagesError = computed(() => uploadError.value ?? showError("images"));
+
+const itemErrors = (field: string) =>
+  Object.entries(errors.value)
+    .filter(([k]) => k.startsWith(`${field}[`))
+    .map(([, v]) => v);
 
 const isDirty = computed(
   () =>
     images.value.length > 0 ||
-    description.value.trim().length > 0 ||
+    (description.value?.trim().length ?? 0) > 0 ||
     categoryId.value !== "" ||
-    tags.value.length > 0,
+    (tags.value?.length ?? 0) > 0,
 );
-
-function resetForm() {
-  images.value = [];
-  description.value = "";
-  categoryId.value = "";
-  tags.value = [];
-}
 
 // A pending post (uploading, or failed and awaiting retry) locks the form
 const isSubmitting = computed(() => !!feedStore.pendingPost);
@@ -62,25 +79,29 @@ onMounted(async () => {
   categories.value = await trpc.tag.getCategories.query();
 });
 
-function handleSubmit() {
-  const category = categories.value.find((c) => c.id === categoryId.value);
-  if (!category) return;
+const onSubmit = handleSubmit(
+  (values) => {
+    console.log("VALID", values);
+    const category = categories.value.find((c) => c.id === values.categoryId);
+    if (!category) return;
 
-  feedStore.startPosting(
-    {
-      files: images.value.map(({ file, order }) => ({ file, order })),
-      description: description.value.trim(),
-      categoryId: categoryId.value,
-      category,
-      tags: [...tags.value],
-    },
-    queryClient,
-  );
+    feedStore.startPosting(
+      {
+        files: images.value.map(({ file, order }) => ({ file, order })),
+        description: values.description?.trim() ?? "",
+        categoryId: values.categoryId,
+        category,
+        tags: values.tags,
+      },
+      queryClient,
+    );
 
-  reset(); // revokes the preview URLs; the store holds the File objects
-  resetForm();
-  router.push({ name: "home" });
-}
+    reset(); // revokes the preview URLs; the store holds the File objects
+    resetForm();
+    router.push({ name: "home" });
+  },
+  (ctx) => console.log("INVALID", ctx.errors),
+);
 </script>
 
 <template>
@@ -91,15 +112,17 @@ function handleSubmit() {
 
     <Card class="mt-2 xs:py-5">
       <CardContent class="xs:px-5">
-        <form class="space-y-5" @submit.prevent="handleSubmit">
+        <form class="space-y-5" @submit.prevent="onSubmit">
           <PostImageUploader
             :images="images"
-            :error="uploadError"
+            :error="imagesError"
             :disabled="isSubmitting"
             @add="addImages"
             @remove="removeImage"
             @reorder="reorderImages"
-          />
+          >
+            <FormError field="images" :show-error="() => imagesError" />
+          </PostImageUploader>
 
           <!-- Description -->
           <div class="relative space-y-1.5">
@@ -113,8 +136,9 @@ function handleSubmit() {
               rows="4"
             />
             <p class="absolute right-0 text-xs text-muted-foreground text-right">
-              {{ description.length }} / 2000
+              {{ description?.length }} / 2000
             </p>
+            <FormError field="description" :show-error="showError" />
           </div>
 
           <!-- Category -->
@@ -126,6 +150,7 @@ function handleSubmit() {
               :categories="categories"
               :disabled="isSubmitting"
             />
+            <FormError field="categoryId" :show-error="showError" />
           </div>
 
           <!-- Tags -->
@@ -134,14 +159,7 @@ function handleSubmit() {
             <TagSuggestInput v-model="tags" :disabled="isSubmitting" />
           </div>
 
-          <p
-            v-if="submitError"
-            role="alert"
-            class="text-sm text-destructive flex items-center gap-1.5"
-          >
-            <Icon icon="ph:warning-circle" />
-            {{ submitError }}
-          </p>
+          <FormError field="tags" :show-error="showError" :item-errors="itemErrors" />
 
           <div class="flex gap-2 pt-1">
             <Button

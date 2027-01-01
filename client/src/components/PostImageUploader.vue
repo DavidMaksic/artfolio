@@ -5,7 +5,6 @@ import { Icon } from "@iconify/vue";
 
 const props = defineProps<{
   images: { file: File; preview: string; order: number }[];
-  error?: string | null;
   disabled?: boolean;
 }>();
 
@@ -134,10 +133,7 @@ function onDragEnd() {
       />
     </div>
 
-    <p v-if="error" role="alert" class="text-sm text-destructive flex items-center gap-1.5">
-      <Icon icon="ph:warning-circle" />
-      {{ error }}
-    </p>
+    <slot />
   </div>
 </template>
 

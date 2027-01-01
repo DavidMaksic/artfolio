@@ -61,7 +61,9 @@ export const engagementSchema = z.object({
 
 export const createPostSchema = z.object({
    description: z.string().max(2000).optional(),
-   categoryId: z.string({ error: 'Category is required' }),
+   categoryId: z
+      .string({ error: 'Category is required' })
+      .min(1, { error: 'Category is required' }),
    tags: z.array(z.string().min(1).max(30)).max(5).default([]),
    images: z
       .array(imageInputSchema)
@@ -194,6 +196,7 @@ export type Post = z.infer<typeof postSchema>;
 export type PostDetail = z.infer<typeof postDetailSchema>;
 export type FeedItem = z.infer<typeof feedItemSchema>;
 export type FeedInput = z.infer<typeof feedInputSchema>;
+export type ImageInput = z.infer<typeof imageInputSchema>;
 
 export type CreatePostInput = z.infer<typeof createPostSchema>;
 export type UpdatePostInput = z.infer<typeof updatePostSchema>;
