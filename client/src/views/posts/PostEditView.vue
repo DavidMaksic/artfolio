@@ -117,7 +117,7 @@ function handleSubmit() {
             <div class="relative space-y-1.5">
               <Label for="description">Description</Label>
               <Textarea
-                class="text-sm"
+                class="text-sm max-h-43"
                 id="description"
                 v-model="description"
                 placeholder="Tell people about this work..."

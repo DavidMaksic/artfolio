@@ -60,17 +60,26 @@ export const engagementSchema = z.object({
 // ── Input schemas ────────────────────────────────────────
 
 export const createPostSchema = z.object({
-   description: z.string().max(2000).optional(),
+   description: z
+      .string()
+      .max(2000, { error: 'Description must be 2000 characters or less' })
+      .optional(),
    categoryId: z
       .string({ error: 'Category is required' })
       .min(1, { error: 'Category is required' }),
-   tags: z.array(z.string().min(1).max(30)).max(5).default([]),
+   tags: z
+      .array(
+         z
+            .string()
+            .min(1, { error: 'Tag cannot be empty' })
+            .max(30, { error: 'Tag must be 30 characters or less' }),
+      )
+      .max(5, { error: 'You can add up to 5 tags' })
+      .default([]),
    images: z
       .array(imageInputSchema)
-      .min(1, {
-         error: 'At least one image is required',
-      })
-      .max(10),
+      .min(1, { error: 'At least one image is required' })
+      .max(10, { error: 'You can upload up to 10 images' }),
 });
 
 const editImageInputSchema = imageInputSchema.extend({

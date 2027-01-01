@@ -79,29 +79,25 @@ onMounted(async () => {
   categories.value = await trpc.tag.getCategories.query();
 });
 
-const onSubmit = handleSubmit(
-  (values) => {
-    console.log("VALID", values);
-    const category = categories.value.find((c) => c.id === values.categoryId);
-    if (!category) return;
+const onSubmit = handleSubmit((values) => {
+  const category = categories.value.find((c) => c.id === values.categoryId);
+  if (!category) return;
 
-    feedStore.startPosting(
-      {
-        files: images.value.map(({ file, order }) => ({ file, order })),
-        description: values.description?.trim() ?? "",
-        categoryId: values.categoryId,
-        category,
-        tags: values.tags,
-      },
-      queryClient,
-    );
+  feedStore.startPosting(
+    {
+      files: images.value.map(({ file, order }) => ({ file, order })),
+      description: values.description?.trim() ?? "",
+      categoryId: values.categoryId,
+      category,
+      tags: values.tags,
+    },
+    queryClient,
+  );
 
-    reset(); // revokes the preview URLs; the store holds the File objects
-    resetForm();
-    router.push({ name: "home" });
-  },
-  (ctx) => console.log("INVALID", ctx.errors),
-);
+  reset(); // revokes the preview URLs; the store holds the File objects
+  resetForm();
+  router.push({ name: "home" });
+});
 </script>
 
 <template>
@@ -128,7 +124,7 @@ const onSubmit = handleSubmit(
           <div class="relative space-y-1.5">
             <Label for="description">Description</Label>
             <Textarea
-              class="text-sm"
+              class="text-sm max-h-43"
               id="description"
               v-model="description"
               placeholder="Tell people about this work..."
