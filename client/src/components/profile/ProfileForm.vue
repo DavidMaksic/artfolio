@@ -16,14 +16,13 @@ import { trpc } from "@/lib/trpc";
 import { Card, CardContent } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 
 import ProfileImageUpload from "@/components/profile/ProfileImageUpload.vue";
+import CommissionToggle from "@/components/CommissionToggle.vue";
 import ConfirmDialog from "@/components/ConfirmDialog.vue";
+import FormField from "@/components/FormField.vue";
 import IconInput from "@/components/IconInput.vue";
-import FormError from "@/components/FormError.vue";
 
 type Profile = NonNullable<Awaited<ReturnType<typeof trpc.profile.getMe.query>>>;
 
@@ -116,7 +115,7 @@ function onCancel() {
 <template>
   <Card class="mt-2 xs:py-5">
     <CardContent class="xs:px-5">
-      <form class="space-y-5" @submit.prevent="onSubmit">
+      <form novalidate class="space-y-5" @submit.prevent="onSubmit">
         <div class="flex justify-center mb-4">
           <ProfileImageUpload
             :current-image-url="profile.profileImageUrl"
@@ -125,14 +124,12 @@ function onCancel() {
           />
         </div>
 
-        <div class="space-y-1.5">
-          <Label for="username">Username</Label>
+        <FormField field="username" label="Username" :show-error="showError">
           <IconInput
             id="username"
             v-model="username"
             type="text"
             class="pl-7"
-            required
             :disabled="isPending"
             autocomplete="off"
             autocorrect="off"
@@ -141,77 +138,64 @@ function onCancel() {
           >
             <span class="text-sm">@</span>
           </IconInput>
-          <FormError field="username" :show-error="showError" />
-        </div>
+        </FormField>
 
-        <div class="space-y-1.5">
-          <Label for="displayName">Display name</Label>
+        <FormField field="displayName" label="Display name" :show-error="showError">
           <Input
             id="displayName"
             v-model="displayName"
-            type="text"
-            required
+            placeholder="Your Name"
             :disabled="isPending"
           />
-          <FormError field="displayName" :show-error="showError" />
-        </div>
+        </FormField>
 
-        <div class="space-y-1.5">
-          <Label for="bio">Bio</Label>
+        <FormField field="bio" label="Bio" optional :show-error="showError">
           <Textarea
             id="bio"
             v-model="bio"
+            class="max-h-43"
             placeholder="A little about your work..."
-            :disabled="isPending"
             rows="3"
+            :disabled="isPending"
           />
-          <div class="flex items-center justify-between">
-            <FormError field="bio" :show-error="showError" />
-            <p class="ml-auto shrink-0 text-xs text-muted-foreground text-right">
-              {{ bio?.length }} / 500
-            </p>
+          <template #aside>{{ bio?.length ?? 0 }} / 500</template>
+        </FormField>
+
+        <FormField field="location" label="Location" optional :show-error="showError">
+          <div class="relative">
+            <Icon
+              icon="ph:map-pin"
+              class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+            />
+            <Input
+              id="location"
+              type="text"
+              class="pl-8"
+              v-model="location"
+              placeholder="City, Country"
+              :disabled="isPending"
+            />
           </div>
-        </div>
+        </FormField>
 
-        <div class="space-y-1.5">
-          <Label for="location">Location</Label>
-          <IconInput
-            id="location"
-            v-model="location"
-            type="text"
-            class="pl-8"
-            placeholder="City, Country"
-            :disabled="isPending"
-          >
-            <Icon icon="ph:map-pin" />
-          </IconInput>
-          <FormError field="location" :show-error="showError" />
-        </div>
-
-        <div class="space-y-1.5">
-          <Label for="website">Website</Label>
-          <IconInput
-            id="website"
-            v-model="website"
-            type="url"
-            class="pl-8"
-            placeholder="https://yoursite.com"
-            :disabled="isPending"
-          >
-            <Icon icon="ph:link" />
-          </IconInput>
-          <FormError field="website" :show-error="showError" />
-        </div>
-
-        <div
-          class="flex items-center justify-between rounded-lg border dark:border-neutral-700/80 p-4 transition-colors"
-        >
-          <div class="space-y-0.5">
-            <p class="text-sm font-medium">Available for commissions</p>
-            <p class="text-xs text-muted-foreground">Let people know you're open to paid work.</p>
+        <FormField field="website" label="Website" optional :show-error="showError">
+          <div class="relative">
+            <Icon
+              icon="ph:link"
+              class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+            />
+            <Input
+              id="website"
+              type="url"
+              class="pl-8"
+              v-model="website"
+              placeholder="https://yoursite.com"
+              :disabled="isPending"
+            />
           </div>
-          <Switch v-model="availableForCommissions" :disabled="isPending" />
-        </div>
+        </FormField>
+
+        <CommissionToggle v-model="availableForCommissions" :isPending />
 
         <p v-if="error" role="alert" class="text-sm text-destructive flex items-center gap-1.5">
           <Icon icon="ph:warning-circle" />

@@ -22,7 +22,7 @@ import {
   TagsInputItemDelete,
 } from "@/components/ui/tags-input";
 
-const props = withDefaults(defineProps<{ disabled?: boolean; max?: number }>(), {
+const props = withDefaults(defineProps<{ id?: string; disabled?: boolean; max?: number }>(), {
   disabled: false,
   max: MAX_TAGS,
 });
@@ -93,6 +93,7 @@ function addSuggested(name: string) {
 
           <ComboboxInput v-model="tagSearch" as-child>
             <TagsInputInput
+              :id="id"
               :placeholder="atLimit ? '' : 'Add a tag...'"
               class="min-w-20 flex-1 basis-24"
               @focus="tagMenuOpen = true"

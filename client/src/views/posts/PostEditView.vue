@@ -14,7 +14,6 @@ import { trpc } from "@/lib/trpc";
 import { Card, CardContent } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
 
 import CategoryCombobox from "@/components/CategoryCombobox.vue";
 import PostEditSkeleton from "@/components/post/PostEditSkeleton.vue";
@@ -23,6 +22,7 @@ import TagSuggestInput from "@/components/TagSuggestInput.vue";
 import ConfirmDialog from "@/components/ConfirmDialog.vue";
 import PageHeader from "@/components/PageHeader.vue";
 import FormError from "@/components/FormError.vue";
+import FormField from "@/components/FormField.vue";
 
 const route = useRoute();
 const router = useRouter();
@@ -123,27 +123,22 @@ const onSubmit = handleSubmit(() => {
             </PostImagePicker>
 
             <!-- Description -->
-            <div class="relative space-y-1.5">
-              <Label for="description">Description</Label>
+            <FormField field="description" label="Description" :show-error="showError">
               <Textarea
-                class="text-sm max-h-43"
                 id="description"
                 v-model="description"
+                class="text-sm max-h-43"
                 placeholder="Tell people about this work..."
                 :disabled="busy"
                 rows="4"
               />
-              <p class="absolute right-0 text-xs text-muted-foreground text-right">
-                {{ description.length }} / 2000
-              </p>
-              <FormError field="description" :show-error="showError" />
-            </div>
+              <template #aside>{{ description?.length ?? 0 }} / 2000</template>
+            </FormField>
 
             <!-- Category -->
-            <div class="space-y-1.5">
-              <Label for="category">Category</Label>
+            <FormField field="categoryId" label="Category" :show-error="showError">
               <CategoryCombobox
-                id="category"
+                id="categoryId"
                 v-model="categoryId"
                 :categories="categories ?? []"
                 :disabled="busy"
@@ -151,15 +146,12 @@ const onSubmit = handleSubmit(() => {
               <p v-if="categoriesError" role="alert" class="text-sm text-destructive">
                 Couldn’t load categories. Refresh to try again.
               </p>
-              <FormError field="categoryId" :show-error="showError" />
-            </div>
+            </FormField>
 
             <!-- Tags -->
-            <div class="space-y-1.5">
-              <Label>Tags</Label>
-              <TagSuggestInput v-model="tags" :disabled="busy" />
-              <FormError field="tags" :show-error="showError" :item-errors="itemErrors" />
-            </div>
+            <FormField field="tags" label="Tags" :show-error="showError" :item-errors="itemErrors">
+              <TagSuggestInput id="tags" v-model="tags" :disabled="busy" />
+            </FormField>
 
             <p
               v-if="submitError"

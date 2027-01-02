@@ -1,18 +1,26 @@
 <script setup lang="ts">
-import type { UpdateProfileInput } from "@artfolio/shared";
-import { useMutation, useQueryClient } from "@tanstack/vue-query";
+import { usernameSchema, type UpdateProfileInput } from "@artfolio/shared";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/vue-query";
+import { toStandardTypedSchema } from "@/lib/standard-typed-schema";
+import { editProfileSchema } from "@/schemas";
 import { extractTrpcError } from "@/lib/trpc-error";
-import { ref, computed } from "vue";
+import { useFormErrors } from "@/composables/useFormErrors";
+import { computed, ref } from "vue";
+import { refDebounced } from "@vueuse/core";
 import { useRouter } from "vue-router";
+import { useForm } from "vee-validate";
 import { Icon } from "@iconify/vue";
 import { trpc } from "@/lib/trpc";
 
 import { Card, CardHeader, CardContent } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
+
+import CommissionToggle from "@/components/CommissionToggle.vue";
+import FormField from "@/components/FormField.vue";
+import FormError from "@/components/FormError.vue";
 
 const router = useRouter();
 const queryClient = useQueryClient();
@@ -20,19 +28,61 @@ const queryClient = useQueryClient();
 const error = ref<string | null>(null);
 const step = ref<1 | 2>(1);
 
-// Step 1
-const username = ref("");
-const displayName = ref("");
+const { defineField, handleSubmit, validateField, setFieldError, values, errors } = useForm({
+  validationSchema: toStandardTypedSchema(editProfileSchema),
+  initialValues: {
+    username: "",
+    displayName: "",
+    bio: "",
+    location: "",
+    website: "",
+    availableForCommissions: false,
+  },
+});
 
-// Step 2
-const bio = ref("");
-const location = ref("");
-const website = ref("");
-const availableForCommissions = ref(false);
+const [username] = defineField("username");
+const [displayName] = defineField("displayName");
+const [bio] = defineField("bio");
+const [location] = defineField("location");
+const [website] = defineField("website");
+const [availableForCommissions] = defineField("availableForCommissions");
 
-const isStep1Valid = computed(
-  () => username.value.trim().length >= 3 && displayName.value.trim().length > 0,
+// our own counter, because "Continue" doesn't go through handleSubmit
+const attempts = ref(0);
+const { showError } = useFormErrors(errors, attempts);
+
+const finish = handleSubmit((v) =>
+  mutate({
+    ...v,
+    bio: v.bio || undefined,
+    location: v.location || undefined,
+    website: v.website || undefined,
+    profileSetupCompleted: true,
+  }),
 );
+
+const usernameQuery = (name: string) => ({
+  queryKey: ["username-available", name],
+  queryFn: () => trpc.profile.isUsernameAvailable.query({ username: name }),
+  staleTime: 30_000,
+});
+
+const debounced = refDebounced(username, 400);
+const parsed = computed(() => usernameSchema.safeParse(debounced.value));
+
+const { data: available, isPlaceholderData } = useQuery(
+  computed(() => ({
+    ...usernameQuery(parsed.value.data ?? ""),
+    enabled: parsed.value.success,
+    placeholderData: keepPreviousData,
+  })),
+);
+
+// stays visible while typing, as long as the name is valid
+const showStatus = computed(() => usernameSchema.safeParse(username.value).success);
+
+// the shown result belongs to an older value
+const isStale = computed(() => debounced.value !== username.value || isPlaceholderData.value);
 
 const { mutate, isPending } = useMutation({
   mutationFn: (input: UpdateProfileInput) => trpc.profile.update.mutate(input),
@@ -51,25 +101,42 @@ const progressGradients = [
 const secondaryClass =
   "flex-1 text-muted-foreground hover:text-neutral-700 dark:hover:bg-neutral-700/40 dark:hover:text-neutral-300";
 
-const baseInput = () => ({
-  username: username.value.trim(),
-  displayName: displayName.value.trim(),
-  profileSetupCompleted: true,
-});
+const isChecking = ref(false);
 
-const skip = () => mutate(baseInput());
-
-function onSubmit() {
-  if (step.value === 1) return (step.value = 2);
-
-  mutate({
-    ...baseInput(),
-    bio: bio.value || undefined,
-    location: location.value || undefined,
-    website: website.value || undefined,
-    availableForCommissions: availableForCommissions.value,
-  });
+function showTaken() {
+  step.value = 1;
+  queryClient.setQueryData(["username-available", values.username], false);
+  setFieldError("username", "This username is taken");
 }
+
+async function onSubmit() {
+  if (isChecking.value) return;
+  error.value = null;
+  attempts.value++;
+  if (step.value === 2) return finish();
+
+  const results = await Promise.all([validateField("username"), validateField("displayName")]);
+  if (!results.every((r) => r.valid)) return;
+
+  isChecking.value = true;
+  try {
+    const name = usernameSchema.parse(values.username);
+    const isFree = await queryClient.fetchQuery(usernameQuery(name));
+    if (isFree) step.value = 2;
+    else showTaken();
+  } catch (err) {
+    error.value = extractTrpcError(err);
+  } finally {
+    isChecking.value = false;
+  }
+}
+
+const skip = () =>
+  mutate({
+    username: values.username!,
+    displayName: values.displayName!,
+    profileSetupCompleted: true,
+  });
 </script>
 
 <template>
@@ -108,7 +175,7 @@ function onSubmit() {
       </CardHeader>
 
       <CardContent class="xs:px-5">
-        <form class="space-y-5" @submit.prevent="onSubmit">
+        <form novalidate class="space-y-5" @submit.prevent="onSubmit">
           <!-- Step 1 -->
           <template v-if="step === 1">
             <div class="space-y-1.5">
@@ -131,43 +198,50 @@ function onSubmit() {
                   spellcheck="false"
                 />
               </div>
+              <FormError v-if="showError('username')" field="username" :show-error="showError" />
+              <p
+                v-else-if="showStatus"
+                class="transition-opacity text-sm"
+                :class="[
+                  available === false ? 'text-destructive' : 'text-muted-foreground',
+                  isStale && 'opacity-50',
+                ]"
+              >
+                {{
+                  available === undefined
+                    ? "Checking..."
+                    : available
+                      ? "Username is available"
+                      : "This username is taken"
+                }}
+              </p>
             </div>
 
-            <div class="space-y-1.5">
-              <Label for="displayName">Display name</Label>
+            <FormField field="displayName" label="Display name" :show-error="showError">
               <Input
                 id="displayName"
-                type="text"
                 v-model="displayName"
                 placeholder="Your Name"
-                required
                 :disabled="isPending"
               />
-            </div>
+            </FormField>
           </template>
 
           <!-- Step 2 -->
           <template v-else>
-            <div class="space-y-1.5">
-              <Label for="bio">
-                Bio
-                <span class="text-neutral-400 font-normal">− optional</span>
-              </Label>
+            <FormField field="bio" label="Bio" optional :show-error="showError">
               <Textarea
                 id="bio"
                 v-model="bio"
+                class="max-h-43"
                 placeholder="A little about your work and what inspires you..."
-                :disabled="isPending"
                 rows="3"
+                :disabled="isPending"
               />
-              <p class="text-xs text-neutral-400 text-right">{{ bio.length }} / 500</p>
-            </div>
+              <template #aside>{{ bio?.length ?? 0 }} / 500</template>
+            </FormField>
 
-            <div class="space-y-1.5">
-              <Label for="location">
-                Location
-                <span class="text-neutral-400 font-normal">− optional</span>
-              </Label>
+            <FormField field="location" label="Location" optional :show-error="showError">
               <div class="relative">
                 <Icon
                   icon="ph:map-pin"
@@ -182,13 +256,9 @@ function onSubmit() {
                   :disabled="isPending"
                 />
               </div>
-            </div>
+            </FormField>
 
-            <div class="space-y-1.5">
-              <Label for="website">
-                Website
-                <span class="text-neutral-400 font-normal">− optional</span>
-              </Label>
+            <FormField field="website" label="Website" optional :show-error="showError">
               <div class="relative">
                 <Icon
                   icon="ph:link"
@@ -203,19 +273,9 @@ function onSubmit() {
                   :disabled="isPending"
                 />
               </div>
-            </div>
+            </FormField>
 
-            <div
-              class="flex items-center justify-between rounded-lg border dark:border-neutral-700/80 p-4"
-            >
-              <div class="space-y-0.5">
-                <p class="text-sm font-medium">Available for commissions</p>
-                <p class="text-xs text-muted-foreground">
-                  Let people know you're open to paid work.
-                </p>
-              </div>
-              <Switch v-model="availableForCommissions" :disabled="isPending" />
-            </div>
+            <CommissionToggle v-model="availableForCommissions" :isPending />
           </template>
 
           <!-- Error -->
@@ -229,10 +289,18 @@ function onSubmit() {
             <Button
               type="submit"
               class="w-full transition duration-100"
-              :disabled="(step === 1 && !isStep1Valid) || isPending"
+              :disabled="isPending || isChecking"
             >
               <Icon v-if="isPending" icon="ph:spinner" class="animate-spin mr-2" />
-              {{ step === 1 ? "Continue" : isPending ? "Saving..." : "Finish setup" }}
+              {{
+                step === 1
+                  ? isChecking
+                    ? ""
+                    : "Continue"
+                  : isPending
+                    ? "Saving..."
+                    : "Finish setup"
+              }}
             </Button>
 
             <div v-if="step === 2" class="flex items-center gap-2">

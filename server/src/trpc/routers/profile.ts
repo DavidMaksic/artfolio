@@ -8,7 +8,7 @@ import { usernameSchema, updateProfileSchema } from '@artfolio/shared';
 import { protectedProcedure } from '@/trpc/middleware.js';
 import { TRPCError } from '@trpc/server';
 import { follow, profile } from '@/db/schema/profile.js';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, ne } from 'drizzle-orm';
 import { post } from '@/db/schema/post.js';
 import { db } from '@/db/index.js';
 import { t } from '@/trpc/init.js';
@@ -119,6 +119,22 @@ export const profileRouter = t.router({
          );
       }
    }),
+
+   isUsernameAvailable: protectedProcedure
+      .input(z.object({ username: usernameSchema }))
+      .query(async ({ ctx, input }) => {
+         const [taken] = await db
+            .select({ id: profile.id })
+            .from(profile)
+            .where(
+               and(
+                  eq(profile.username, input.username),
+                  ne(profile.userId, ctx.user.id),
+               ),
+            )
+            .limit(1);
+         return !taken;
+      }),
 
    setCommissionAvailability: protectedProcedure
       .input(z.object({ available: z.boolean() }))

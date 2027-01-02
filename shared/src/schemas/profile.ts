@@ -39,6 +39,7 @@ export const updateProfileSchema = z.object({
    username: usernameSchema,
    displayName: z
       .string()
+      .trim()
       .min(1, 'This field is required')
       .max(64, 'Use 64 characters or fewer'),
    bio: z.string().max(500, 'Use 500 characters or fewer').optional(),
