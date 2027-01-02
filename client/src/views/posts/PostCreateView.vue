@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { clientPostSchema, type LocalImageInput } from "@/schemas/create-post.schema";
+import { clientPostSchema, type LocalImageInput } from "@/schemas";
 import { ref, computed, onMounted, watch } from "vue";
 import { toStandardTypedSchema } from "@/lib/standard-typed-schema";
 import { usePostImageUpload } from "@/composables/usePostImageUpload";

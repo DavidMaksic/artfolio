@@ -24,8 +24,8 @@ const RESERVED_USERNAMES = [
 
 export const usernameSchema = z
    .string()
-   .min(3, { error: 'Username must be at least 3 characters' })
-   .max(32, { error: 'Username must be at most 32 characters' })
+   .min(3, 'Username must be at least 3 characters')
+   .max(32, 'Username must be at most 32 characters')
    .regex(
       /^[a-z0-9_]+$/,
       'Username can only contain lowercase letters, numbers, and underscores',
@@ -36,12 +36,22 @@ export const usernameSchema = z
    );
 
 export const updateProfileSchema = z.object({
-   username: usernameSchema.optional(),
-   displayName: z.string().min(1).max(64).optional(),
-   bio: z.string().max(500, 'Bio cannot exceed 500 characters').optional(),
-   location: z.string().max(100).optional(),
+   username: usernameSchema,
+   displayName: z
+      .string()
+      .min(1, 'This field is required')
+      .max(64, 'Use 64 characters or fewer'),
+   bio: z.string().max(500, 'Use 500 characters or fewer').optional(),
+   location: z.string().max(100, 'Use 100 characters or fewer').optional(),
    website: z
-      .union([z.url({ error: 'Must be a valid URL' }), z.literal('')])
+      .union([
+         z.url({
+            protocol: /^https?$/,
+            hostname: z.regexes.domain,
+            error: 'Enter a full URL, like https://example.com',
+         }),
+         z.literal(''),
+      ])
       .optional(),
    availableForCommissions: z.boolean().optional(),
    profileSetupCompleted: z.boolean().optional(),

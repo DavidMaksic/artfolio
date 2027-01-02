@@ -1,11 +1,15 @@
 <script setup lang="ts">
 import type { UpdateProfileInput } from "@artfolio/shared";
-import { computed, reactive, ref, watch } from "vue";
 import { useMutation, useQueryClient } from "@tanstack/vue-query";
 import { useProfileImageUpload } from "@/composables/useProfileImageUpload";
+import { toStandardTypedSchema } from "@/lib/standard-typed-schema";
+import { computed, ref, watch } from "vue";
+import { editProfileSchema } from "@/schemas";
 import { extractTrpcError } from "@/lib/trpc-error";
 import { useConfirmLeave } from "@/composables/useConfirmLeave";
+import { useFormErrors } from "@/composables/useFormErrors";
 import { useRouter } from "vue-router";
+import { useForm } from "vee-validate";
 import { Icon } from "@iconify/vue";
 import { trpc } from "@/lib/trpc";
 
@@ -19,6 +23,7 @@ import { Label } from "@/components/ui/label";
 import ProfileImageUpload from "@/components/profile/ProfileImageUpload.vue";
 import ConfirmDialog from "@/components/ConfirmDialog.vue";
 import IconInput from "@/components/IconInput.vue";
+import FormError from "@/components/FormError.vue";
 
 type Profile = NonNullable<Awaited<ReturnType<typeof trpc.profile.getMe.query>>>;
 
@@ -29,36 +34,44 @@ const queryClient = useQueryClient();
 const { upload } = useProfileImageUpload();
 const error = ref<string | null>(null);
 
-const form = reactive({
-  username: "",
-  displayName: "",
-  bio: "",
-  location: "",
-  website: "",
-  availableForCommissions: false,
+const { defineField, handleSubmit, resetForm, errors, submitCount, meta, values } = useForm({
+  validationSchema: toStandardTypedSchema(editProfileSchema),
+  initialValues: {
+    username: "",
+    displayName: "",
+    bio: "",
+    location: "",
+    website: "",
+    availableForCommissions: false,
+  },
 });
 
-const pendingProfileImage = ref<File | null>(null);
-const initial = ref(JSON.stringify(form));
+const [username] = defineField("username");
+const [displayName] = defineField("displayName");
+const [bio] = defineField("bio");
+const [location] = defineField("location");
+const [website] = defineField("website");
+const [availableForCommissions] = defineField("availableForCommissions");
 
-const isDirty = computed(
-  () => JSON.stringify(form) !== initial.value || pendingProfileImage.value !== null,
-);
+const pendingProfileImage = ref<File | null>(null);
+const { showError } = useFormErrors(errors, submitCount);
+
+const isDirty = computed(() => meta.value.dirty || pendingProfileImage.value !== null);
 
 watch(
   () => props.profile,
   (p) => {
-    // Don't overwrite unsaved edits on refetch
     if (isDirty.value) return;
-    Object.assign(form, {
-      username: p.username,
-      displayName: p.displayName ?? "",
-      bio: p.bio ?? "",
-      location: p.location ?? "",
-      website: p.website ?? "",
-      availableForCommissions: p.availableForCommissions,
+    resetForm({
+      values: {
+        username: p.username,
+        displayName: p.displayName ?? "",
+        bio: p.bio ?? "",
+        location: p.location ?? "",
+        website: p.website ?? "",
+        availableForCommissions: p.availableForCommissions,
+      },
     });
-    initial.value = JSON.stringify(form);
   },
   { immediate: true },
 );
@@ -71,31 +84,29 @@ const { mutate, isPending } = useMutation({
   },
   onSuccess: async () => {
     // Mark clean first so the refetch can repopulate the form
-    initial.value = JSON.stringify(form);
+    resetForm({ values: { ...values } });
     pendingProfileImage.value = null;
     await Promise.all(
       ["profile", "feed", "posts", "post", "me"].map((key) =>
         queryClient.invalidateQueries({ queryKey: [key] }),
       ),
     );
-    router.push({ name: "profile", params: { username: form.username } });
+    router.push({ name: "profile", params: { username: values.username } });
   },
   onError: (err) => (error.value = extractTrpcError(err)),
 });
 
 const { dialogOpen, confirmLeave } = useConfirmLeave({ isDirty, isSubmitting: isPending });
 
-function onSubmit() {
+const onSubmit = handleSubmit((v) => {
   error.value = null;
   mutate({
-    username: form.username,
-    displayName: form.displayName,
-    bio: form.bio || undefined,
-    location: form.location || undefined,
-    website: form.website || undefined,
-    availableForCommissions: form.availableForCommissions,
+    ...v,
+    bio: v.bio || undefined,
+    location: v.location || undefined,
+    website: v.website || undefined,
   });
-}
+});
 
 function onCancel() {
   router.push({ name: "profile", params: { username: props.profile.username } });
@@ -118,7 +129,7 @@ function onCancel() {
           <Label for="username">Username</Label>
           <IconInput
             id="username"
-            v-model="form.username"
+            v-model="username"
             type="text"
             class="pl-7"
             required
@@ -130,36 +141,43 @@ function onCancel() {
           >
             <span class="text-sm">@</span>
           </IconInput>
+          <FormError field="username" :show-error="showError" />
         </div>
 
         <div class="space-y-1.5">
           <Label for="displayName">Display name</Label>
           <Input
             id="displayName"
-            v-model="form.displayName"
+            v-model="displayName"
             type="text"
             required
             :disabled="isPending"
           />
+          <FormError field="displayName" :show-error="showError" />
         </div>
 
         <div class="space-y-1.5">
           <Label for="bio">Bio</Label>
           <Textarea
             id="bio"
-            v-model="form.bio"
+            v-model="bio"
             placeholder="A little about your work..."
             :disabled="isPending"
             rows="3"
           />
-          <p class="text-xs text-muted-foreground text-right">{{ form.bio.length }} / 500</p>
+          <div class="flex items-center justify-between">
+            <FormError field="bio" :show-error="showError" />
+            <p class="ml-auto shrink-0 text-xs text-muted-foreground text-right">
+              {{ bio?.length }} / 500
+            </p>
+          </div>
         </div>
 
         <div class="space-y-1.5">
           <Label for="location">Location</Label>
           <IconInput
             id="location"
-            v-model="form.location"
+            v-model="location"
             type="text"
             class="pl-8"
             placeholder="City, Country"
@@ -167,13 +185,14 @@ function onCancel() {
           >
             <Icon icon="ph:map-pin" />
           </IconInput>
+          <FormError field="location" :show-error="showError" />
         </div>
 
         <div class="space-y-1.5">
           <Label for="website">Website</Label>
           <IconInput
             id="website"
-            v-model="form.website"
+            v-model="website"
             type="url"
             class="pl-8"
             placeholder="https://yoursite.com"
@@ -181,6 +200,7 @@ function onCancel() {
           >
             <Icon icon="ph:link" />
           </IconInput>
+          <FormError field="website" :show-error="showError" />
         </div>
 
         <div
@@ -190,7 +210,7 @@ function onCancel() {
             <p class="text-sm font-medium">Available for commissions</p>
             <p class="text-xs text-muted-foreground">Let people know you're open to paid work.</p>
           </div>
-          <Switch v-model="form.availableForCommissions" :disabled="isPending" />
+          <Switch v-model="availableForCommissions" :disabled="isPending" />
         </div>
 
         <p v-if="error" role="alert" class="text-sm text-destructive flex items-center gap-1.5">
