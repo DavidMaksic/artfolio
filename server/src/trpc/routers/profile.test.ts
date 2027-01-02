@@ -57,6 +57,11 @@ const mockCount = db.$count as ReturnType<typeof vi.fn>;
 const user = mockUser();
 const profile = mockProfile({ userId: user.id });
 
+const baseInput = (p: { username: string; displayName: string | null }) => ({
+   username: p.username,
+   displayName: p.displayName ?? 'Test User',
+});
+
 beforeEach(() => {
    vi.clearAllMocks();
 });
@@ -132,7 +137,10 @@ describe('profile.update', () => {
       });
 
       const caller = createAuthenticatedCaller(user);
-      const result = await caller.profile.update({ displayName: 'New Name' });
+      const result = await caller.profile.update({
+         ...baseInput(profile),
+         displayName: 'New Name',
+      });
 
       expect(result.displayName).toBe('New Name');
    });
@@ -160,6 +168,7 @@ describe('profile.update', () => {
 
       const caller = createAuthenticatedCaller(user);
       await caller.profile.update({
+         ...baseInput(profileWithImage),
          profileImageUrl:
             'https://res.cloudinary.com/mock/image/upload/artfolio/profiles/new-image.jpg',
       });
@@ -188,7 +197,10 @@ describe('profile.update', () => {
       });
 
       const caller = createAuthenticatedCaller(user);
-      await caller.profile.update({ displayName: 'New Name' });
+      await caller.profile.update({
+         ...baseInput(profileWithImage),
+         displayName: 'New Name',
+      });
 
       expect(mockDeleteImage).not.toHaveBeenCalled();
    });
@@ -202,7 +214,10 @@ describe('profile.update', () => {
 
       const caller = createAuthenticatedCaller(user);
       await expect(
-         caller.profile.update({ username: 'takenuser' }),
+         caller.profile.update({
+            ...baseInput(profile),
+            username: 'takenuser',
+         }),
       ).rejects.toThrow(expect.objectContaining({ code: 'CONFLICT' }));
    });
 
@@ -211,7 +226,10 @@ describe('profile.update', () => {
 
       const caller = createAuthenticatedCaller(user);
       await expect(
-         caller.profile.update({ displayName: 'New Name' }),
+         caller.profile.update({
+            ...baseInput(profile),
+            displayName: 'New Name',
+         }),
       ).rejects.toThrow(expect.objectContaining({ code: 'NOT_FOUND' }));
    });
 });
@@ -333,10 +351,11 @@ describe('protected procedures', () => {
             code: 'UNAUTHORIZED',
          }),
          expect(
-            caller.profile.update({ displayName: 'New Name' }),
-         ).rejects.toMatchObject({
-            code: 'UNAUTHORIZED',
-         }),
+            caller.profile.update({
+               ...baseInput(profile),
+               displayName: 'New Name',
+            }),
+         ).rejects.toMatchObject({ code: 'UNAUTHORIZED' }),
          expect(caller.profile.deleteAccount()).rejects.toMatchObject({
             code: 'UNAUTHORIZED',
          }),
