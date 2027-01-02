@@ -1,15 +1,31 @@
+import { editPostSchema, type EditImage } from "@/schemas/edit-post.schema";
 import { ref, computed, watch, type Ref } from "vue";
+import { toStandardTypedSchema } from "@/lib/standard-typed-schema";
 import { usePostImageEdit } from "@/composables/usePostImageEdit";
 import { useQuery } from "@tanstack/vue-query";
+import { useForm } from "vee-validate";
 import { trpc } from "@/lib/trpc";
 
 export function useEditPostForm(postId: Ref<string>) {
   const imageEdit = usePostImageEdit();
   const { images, removedImageIds, initFromExisting } = imageEdit;
 
-  const description = ref("");
-  const categoryId = ref("");
-  const tags = ref<string[]>([]);
+  const { defineField, setFieldValue, resetForm, handleSubmit, errors, submitCount } = useForm({
+    validationSchema: toStandardTypedSchema(editPostSchema),
+    initialValues: {
+      description: "",
+      categoryId: "",
+      tags: [] as string[],
+      images: [] as EditImage[],
+    },
+  });
+
+  const [description] = defineField("description");
+  const [categoryId] = defineField("categoryId");
+  const [tags] = defineField("tags");
+
+  watch(images, (val) => setFieldValue("images", [...val], submitCount.value > 0), { deep: true });
+
   const initial = ref("");
   const hydratedId = ref<string | null>(null);
 
@@ -52,10 +68,15 @@ export function useEditPostForm(postId: Ref<string>) {
       if (!p || p.id !== postId.value || isReady.value) return;
       if (!isFetchedAfterMount.value || isError.value) return;
 
-      description.value = p.description ?? "";
-      categoryId.value = p.categoryId;
-      tags.value = p.tags.map((t) => t.name);
       initFromExisting(p.images);
+      resetForm({
+        values: {
+          description: p.description ?? "",
+          categoryId: p.categoryId,
+          tags: p.tags.map((t) => t.name),
+          images: [...images.value],
+        },
+      });
       hydratedId.value = p.id;
       markSaved();
     },
@@ -71,5 +92,8 @@ export function useEditPostForm(postId: Ref<string>) {
     isError,
     isDirty,
     markSaved,
+    handleSubmit,
+    submitCount,
+    errors,
   };
 }

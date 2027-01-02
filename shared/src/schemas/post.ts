@@ -62,24 +62,27 @@ export const engagementSchema = z.object({
 export const createPostSchema = z.object({
    description: z
       .string()
-      .max(2000, { error: 'Description must be 2000 characters or less' })
+      .max(2000, 'Description must be 2000 characters or less')
       .optional(),
    categoryId: z
       .string({ error: 'Category is required' })
-      .min(1, { error: 'Category is required' }),
+      .min(1, 'Category is required'),
    tags: z
       .array(
          z
             .string()
-            .min(1, { error: 'Tag cannot be empty' })
-            .max(30, { error: 'Tag must be 30 characters or less' }),
+            .min(1, 'Tag cannot be empty')
+            .max(30, 'Tag must be 30 characters or less'),
       )
-      .max(5, { error: 'You can add up to 5 tags' })
+      .max(5, 'You can add up to 5 tags')
       .default([]),
    images: z
       .array(imageInputSchema)
-      .min(1, { error: 'At least one image is required' })
-      .max(10, { error: 'You can upload up to 10 images' }),
+      .min(1, 'At least one image is required')
+      .max(
+         MAX_IMAGES_PER_POST,
+         `You can upload up to ${MAX_IMAGES_PER_POST} images`,
+      ),
 });
 
 const editImageInputSchema = imageInputSchema.extend({
@@ -88,7 +91,13 @@ const editImageInputSchema = imageInputSchema.extend({
 
 export const updatePostSchema = createPostSchema.extend({
    id: z.string(),
-   images: z.array(editImageInputSchema).min(1).max(MAX_IMAGES_PER_POST),
+   images: z
+      .array(editImageInputSchema)
+      .min(1)
+      .max(
+         MAX_IMAGES_PER_POST,
+         `You can upload up to ${MAX_IMAGES_PER_POST} images`,
+      ),
    removedImageIds: z.array(z.string()).default([]),
 });
 

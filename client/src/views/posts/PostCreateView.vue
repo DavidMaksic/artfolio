@@ -5,6 +5,7 @@ import { toStandardTypedSchema } from "@/lib/standard-typed-schema";
 import { usePostImageUpload } from "@/composables/usePostImageUpload";
 import { useConfirmLeave } from "@/composables/useConfirmLeave";
 import { useQueryClient } from "@tanstack/vue-query";
+import { useFormErrors } from "@/composables/useFormErrors";
 import { useFeedStore } from "@/stores/feed.store";
 import { useRouter } from "vue-router";
 import { useForm } from "vee-validate";
@@ -53,14 +54,7 @@ const [tags] = defineField("tags");
 const categories = ref<{ id: string; name: string; slug: string }[]>([]);
 watch(images, (val) => setFieldValue("images", val, false), { deep: true });
 
-const showError = (key: keyof typeof errors.value) =>
-  submitCount.value > 0 ? errors.value[key] : undefined;
-const imagesError = computed(() => uploadError.value ?? showError("images"));
-
-const itemErrors = (field: string) =>
-  Object.entries(errors.value)
-    .filter(([k]) => k.startsWith(`${field}[`))
-    .map(([, v]) => v);
+const { showError, itemErrors, imagesError } = useFormErrors(errors, submitCount, uploadError);
 
 const isDirty = computed(
   () =>
@@ -153,9 +147,8 @@ const onSubmit = handleSubmit((values) => {
           <div class="space-y-1.5">
             <Label>Tags</Label>
             <TagSuggestInput v-model="tags" :disabled="isSubmitting" />
+            <FormError field="tags" :show-error="showError" :item-errors="itemErrors" />
           </div>
-
-          <FormError field="tags" :show-error="showError" :item-errors="itemErrors" />
 
           <div class="flex gap-2 pt-1">
             <Button

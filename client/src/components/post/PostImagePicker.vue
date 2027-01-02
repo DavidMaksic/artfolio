@@ -140,10 +140,7 @@ function previewUrl(img: EditImage) {
       />
     </div>
 
-    <p v-if="error" role="alert" class="text-sm text-destructive flex items-center gap-1.5">
-      <Icon icon="ph:warning-circle" />
-      {{ error }}
-    </p>
+    <slot />
   </div>
 </template>
 
